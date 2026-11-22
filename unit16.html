@@ -692,6 +692,11 @@ details.tview table{margin-top:8px}
 #ckTabs button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
 table.t161{table-layout:fixed}
 td code.wrap{white-space:normal;word-break:break-word}
+.terms span b{display:inline;font-size:inherit}
+.terms.tagged > div > b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.terms .tag{font:600 .66rem var(--font);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
+table.t162{table-layout:fixed}
+table.t162 td:first-child{font-weight:600}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
@@ -709,59 +714,64 @@ td code.wrap{white-space:normal;word-break:break-word}
     </div>
     <nav class="toc" id="toc" hidden>
       <ol>
-        <li><a href="#overview"><span class="num">16.0</span>The four basics</a>
+        <li><a href="#overview"><span class="num">16.0</span>One app, four habits</a>
           <ol>
-            <li><a href="#primer-says">What the primer asks for</a></li>
-            <li><a href="#map">Where each basic applies</a></li>
+            <li><a href="#habits">The four habits</a></li>
+            <li><a href="#shread">One app to follow</a></li>
           </ol>
         </li>
-        <li><a href="#encrypt"><span class="num">16.1</span>Encrypt in transit and at rest</a>
+        <li><a href="#sransit"><span class="num">16.1</span>Data in transit</a>
           <ol>
-            <li><a href="#plaintext">The trouble with plain HTTP</a></li>
-            <li><a href="#https">How HTTPS works</a></li>
-            <li><a href="#certs">Certificates and authorities</a></li>
-            <li><a href="#tls-config">Configuring TLS</a></li>
-            <li><a href="#pinning">Pinning in mobile apps</a></li>
-            <li><a href="#passwords">At rest: hashing passwords</a></li>
-            <li><a href="#at-rest">At rest: encrypting data</a></li>
+            <li><a href="#plaintext">Who can read plain HTTP</a></li>
+            <li><a href="#https">Agreeing on a key</a></li>
+            <li><a href="#certs">Proving who is on the other end</a></li>
+            <li><a href="#sls-config">Configuring TLS</a></li>
+            <li><a href="#pinning">When the device is not trusted</a></li>
           </ol>
         </li>
-        <li><a href="#xss"><span class="num">16.2</span>Sanitize input: XSS</a>
+        <li><a href="#rest"><span class="num">16.2</span>Data at rest</a>
           <ol>
-            <li><a href="#xss-what">What XSS is</a></li>
+            <li><a href="#passwords">Passwords: hash, never store</a></li>
+            <li><a href="#at-rest">Everything else: encrypt</a></li>
+          </ol>
+        </li>
+        <li><a href="#xss"><span class="num">16.3</span>Input as code: XSS</a>
+          <ol>
+            <li><a href="#root">Data or code?</a></li>
+            <li><a href="#xss-what">How XSS works</a></li>
             <li><a href="#xss-types">Types of XSS</a></li>
-            <li><a href="#xss-example">A stored attack, step by step</a></li>
+            <li><a href="#xss-example">A stored attack on the app</a></li>
             <li><a href="#xss-demo">Markup or text?</a></li>
             <li><a href="#xss-defend">Defences</a></li>
           </ol>
         </li>
-        <li><a href="#sqli"><span class="num">16.3</span>Parameterized queries: SQL injection</a>
+        <li><a href="#sqli"><span class="num">16.4</span>Input as code: SQL injection</a>
           <ol>
-            <li><a href="#sqli-what">When data becomes code</a></li>
+            <li><a href="#sqli-what">Same root, another interpreter</a></li>
             <li><a href="#sqli-demo">Concatenated vs parameterized</a></li>
             <li><a href="#sqli-forms">Forms of attack</a></li>
             <li><a href="#sqli-defend">Defences in order</a></li>
             <li><a href="#sqli-cases">Notable breaches</a></li>
           </ol>
         </li>
-        <li><a href="#least"><span class="num">16.4</span>Least privilege</a>
+        <li><a href="#least"><span class="num">16.5</span>Least privilege</a>
           <ol>
             <li><a href="#least-what">The principle</a></li>
-            <li><a href="#least-examples">In practice</a></li>
-            <li><a href="#bracketing">Privilege bracketing</a></li>
+            <li><a href="#least-examples">At every layer</a></li>
+            <li><a href="#bracketing">Over time</a></li>
             <li><a href="#least-why">Benefits and limits</a></li>
           </ol>
         </li>
-        <li><a href="#beyond"><span class="num">16.5</span>Beyond the basics</a>
+        <li><a href="#beyond"><span class="num">16.6</span>Beyond the four habits</a>
           <ol>
-            <li><a href="#wrong">What can go wrong</a></li>
+            <li><a href="#wrong">What goes wrong in practice</a></li>
             <li><a href="#stats">Which bugs get reported</a></li>
-            <li><a href="#checklists">Two checklists</a></li>
+            <li><a href="#checklists">From habits to a checklist</a></li>
             <li><a href="#owasp">The OWASP Top Ten</a></li>
           </ol>
         </li>
-        <li><a href="#resources"><span class="num">16.6</span>Resources</a></li>
-        <li><a href="#sources"><span class="num">16.7</span>Sources</a></li>
+        <li><a href="#resources"><span class="num">16.7</span>Resources</a></li>
+        <li><a href="#sources"><span class="num">16.8</span>Sources</a></li>
       </ol>
     </nav>
   </aside>
@@ -770,26 +780,27 @@ td code.wrap{white-space:normal;word-break:break-word}
     <header class="unit">
       <p class="eyebrow">SYSTEM DESIGN PRIMER · UNIT 16</p>
       <h1>Security</h1>
-      <p class="lede">The primer keeps security short: unless your role needs deep security knowledge, you are expected to know the basics. This unit takes its four basics one at a time, <b>encryption</b> in transit and at rest, <b>input sanitization</b> against XSS, <b>parameterized queries</b> against SQL injection, and <b>least privilege</b>, then works through the three resources the primer links: an API security checklist, a security guide for developers and the OWASP Top Ten.<a class="src" href="#s1">[1]</a></p>
+      <p class="lede">Security is a broad field, but a system design rarely needs more than four habits: <b>encrypt</b> data in transit and at rest, <b>sanitize input</b>, use <b>parameterized queries</b>, and grant <b>least privilege</b>.<a class="src" href="#s1">[1]</a> This unit follows one app from the user’s phone to its database and applies each habit where the app is exposed, then looks at what the habits leave uncovered.</p>
       <div class="meta"><span>Primer section · Security</span><span>Shieldfy · API Security Checklist</span><span>FallibleInc · Security guide for developers</span><span>OWASP · Top Ten &amp; cheat sheets</span><span>Wikipedia · XSS, SQL injection, least privilege</span></div>
     </header>
 
     <!-- ===================== 16.0 ===================== -->
     <section id="overview">
-      <h2><span class="num">16.0</span>The four basics</h2>
+      <h2><span class="num">16.0</span>One app, four habits</h2>
 
-      <h3 id="primer-says">What the primer asks for</h3>
-      <p>The primer calls security a broad topic. Unless you have considerable experience, a security background, or are applying for a role that requires security knowledge, it says you probably won’t need more than these basics:<a class="src" href="#s1">[1]</a></p>
+      <h3 id="habits">The four habits</h3>
+      <p>Unless a role calls for deep security knowledge, these four habits are usually enough:<a class="src" href="#s1">[1]</a></p>
       <ol class="steps">
-        <li><b>Encrypt in transit and at rest.</b> Protect data both while it moves over the network and while it sits in storage.</li>
-        <li><b>Sanitize all user inputs</b>, and any input parameters exposed to the user, to prevent <b>XSS</b> (cross-site scripting) and <b>SQL injection</b>.</li>
+        <li><b>Encrypt in transit and at rest.</b> Protect data while it moves over the network and while it sits in storage.</li>
+        <li><b>Sanitize all user inputs</b>, and any input parameters exposed to users, to prevent <b>XSS</b> (cross-site scripting) and <b>SQL injection</b>.</li>
         <li><b>Use parameterized queries</b> to prevent SQL injection.</li>
         <li><b>Use the principle of least privilege.</b></li>
       </ol>
-      <div class="callout warn"><span class="label">The primer’s own note</span><p>The section opens by saying it could use some updates and invites contributions.<a class="src" href="#s1">[1]</a> Its sources date mostly from 2016–2017, so this guide flags advice that has since changed in <b>Fact check</b> boxes.</p></div>
+      <p>Together they answer three questions about any design. <b>Is the data protected wherever it is</b>, moving or stored? Sections 16.1 and 16.2 cover this. <b>Can a user’s input ever run as code?</b> Sections 16.3 and 16.4 cover this. <b>When a defence fails anyway, how far can an attacker reach?</b> Section 16.5 covers this. Section 16.6 then turns to the failures these habits miss and the checklists that catch them.</p>
+      <div class="callout warn"><span class="label">Dated sources</span><p>The source section is marked as needing updates,<a class="src" href="#s1">[1]</a> and much of its further reading dates from 2016–2017. Advice that has changed since then is flagged in <b>Fact check</b> boxes.</p></div>
 
-      <h3 id="map">Where each basic applies</h3>
-      <p>Each basic guards a different point on a request’s path. Figure 16.1 places them on the kind of architecture built in earlier units: encryption on every hop and on disk, sanitization at the edge where input arrives, parameterized queries where the application talks to the database, and least privilege on every account in between.</p>
+      <h3 id="thread">One app to follow</h3>
+      <p>Two of the sources illustrate these risks with the same kind of product, a <b>dating app</b>. In one, a user signs up from a café over public Wi-Fi.<a class="src" href="#s2">[2]</a> In the other, a member hides a script in her profile to steal other members’ details.<a class="src" href="#s3">[3]</a> This unit follows that app from the user’s phone to its database. Figure 16.1 marks where each habit applies along the way.</p>
       <figure>
         <div class="figwrap">
           <svg viewBox="0 0 680 250" role="img" aria-labelledby="f1T"><title id="f1T">A request path from a browser through a load balancer and an application server to a database. Encrypted TLS links join each hop. A badge at the application server's input marks sanitization, the link to the database marks parameterized queries, the database disk marks encryption at rest, and each component's account marks least privilege.</title>
@@ -819,21 +830,21 @@ td code.wrap{white-space:normal;word-break:break-word}
             <text x="52" y="231" class="s-t">least privilege: each account gets only what its job needs</text>
           </svg>
         </div>
-        <figcaption><b>Figure 16.1</b> The primer’s four basics mapped onto a request path. Drawn for this guide from the primer’s list;<a class="src" href="#s1">[1]</a> the placement of each basic follows the sections below. Teal badges mark encryption, orange badges the other three basics.</figcaption>
+        <figcaption><b>Figure 16.1</b> The four habits placed on one request path, drawn for this page from the list of habits.<a class="src" href="#s1">[1]</a> Numbers match the list above; teal badges mark encryption, orange badges the other three habits.</figcaption>
       </figure>
     </section>
 
     <!-- ===================== 16.1 ===================== -->
-    <section id="encrypt">
-      <h2><span class="num">16.1</span>Encrypt in transit and at rest</h2>
-      <p>The security guide for developers devotes a chapter to transport security (HTTPS) and explains storage through password hashing.<a class="src" href="#s6">[6]</a><a class="src" href="#s5">[5]</a> Both checklists the primer links start here too: the API checklist asks for encryption on all sensitive data and HTTPS with TLS 1.2 or newer, and the developer checklist opens with HTTPS everywhere and bcrypt for password hashes.<a class="src" href="#s2">[2]</a><a class="src" href="#s4">[4]</a></p>
+    <section id="transit">
+      <h2><span class="num">16.1</span>Data in transit</h2>
+      <p>The app’s data is first exposed on the network, between the user’s phone and the server.</p>
 
-      <h3 id="plaintext">The trouble with plain HTTP</h3>
-      <p>Plain HTTP sends and receives data as <b>plain text</b>, so anyone on the same local network can read it: co-workers, or the people around you in a café.<a class="src" href="#s6">[6]</a> The guide lists three ways that happens:</p>
+      <h3 id="plaintext">Who can read plain HTTP</h3>
+      <p>Plain HTTP sends and receives data as <b>plain text</b>, so anyone on the same local network can read it, from co-workers to the people around you in a café.<a class="src" href="#s4">[4]</a> Three routes are common:</p>
       <ul>
-        <li><b>ARP poisoning.</b> An attacker on the network poisons the ARP table so the <b>switch</b> delivers your packets to the attacker’s machine instead of yours (Figure 16.2).<a class="src" href="#s6">[6]</a></li>
-        <li><b>Owning the hardware.</b> The café owner or your employer has physical access to the hub or switch and can program it, or can <b>tap the wire</b> coming into the building.<a class="src" href="#s6">[6]</a></li>
-        <li><b>A fake Wi-Fi network.</b> A network named like the café’s may belong to an attacker. Phones and laptops remember networks and rejoin them automatically, which makes this easy.<a class="src" href="#s5">[5]</a></li>
+        <li><b>ARP poisoning.</b> An attacker on the network poisons the ARP table so that the <b>switch</b> delivers your packets to the attacker’s machine instead of yours (Figure 16.2).<a class="src" href="#s4">[4]</a></li>
+        <li><b>Owning the hardware.</b> The café owner or your employer has physical access to the hub or switch and can program it, or can <b>tap the wire</b> coming into the building.<a class="src" href="#s4">[4]</a></li>
+        <li><b>A fake Wi-Fi network.</b> A network named like the café’s may belong to an attacker. Phones and laptops remember networks and rejoin them automatically, which makes this easy.<a class="src" href="#s2">[2]</a></li>
       </ul>
       <figure>
         <div class="figwrap">
@@ -860,11 +871,11 @@ td code.wrap{white-space:normal;word-break:break-word}
             <text x="590" y="140" class="s-bad">both go to attacker</text>
           </svg>
         </div>
-        <figcaption><b>Figure 16.2</b> ARP poisoning on a shared network. Redrawn from the diagram in the guide’s HTTPS chapter.<a class="src" href="#s6">[6]</a> With plain HTTP the attacker in the middle reads every packet; with HTTPS the packets still pass through, but they are encrypted.</figcaption>
+        <figcaption><b>Figure 16.2</b> ARP poisoning on a shared network (redrawn).<a class="src" href="#s4">[4]</a> Over plain HTTP the attacker in the middle reads every packet; over HTTPS the packets still pass through, but encrypted.</figcaption>
       </figure>
 
-      <h3 id="https">How HTTPS works</h3>
-      <p>The <b>S</b> in HTTPS stands for Secure. HTTPS encrypts all data between browser and server with a <b>symmetric key</b> that both sides know, so only scrambled text crosses the network. The process by which the two sides agree on that key is the <b>TLS handshake</b>.<a class="src" href="#s6">[6]</a> Step through the version the guide describes:</p>
+      <h3 id="https">Agreeing on a key</h3>
+      <p>HTTPS (the <b>S</b> stands for Secure) encrypts everything between browser and server with a <b>symmetric key</b> that both sides know, so only scrambled text crosses the network. The two sides agree on that key in the <b>TLS handshake</b>.<a class="src" href="#s4">[4]</a> Figure 16.3 steps through a simplified version.</p>
       <figure>
         <div class="sim">
           <div class="sim-ctrls">
@@ -877,53 +888,60 @@ td code.wrap{white-space:normal;word-break:break-word}
           <p class="step-title" id="hsTitle"></p>
           <p class="step-text" id="hsText"></p>
         </div>
-        <figcaption><b>Figure 16.3</b> Interactive. The handshake as the guide explains it, in simple terms.<a class="src" href="#s6">[6]</a> Keys each side holds are listed under it; red marks what an eavesdropper on the wire can see. Real handshakes also exchange random values and agree on a cipher suite first; Wikipedia’s TLS article gives the full exchange.<a class="src" href="#s17">[17]</a></figcaption>
+        <figcaption><b>Figure 16.3</b> Interactive. A simplified TLS handshake.<a class="src" href="#s4">[4]</a> The keys each side holds are listed under the diagram; red marks what an eavesdropper on the wire can see. Real handshakes also exchange random values and agree on a cipher suite first.<a class="src" href="#s5">[5]</a></figcaption>
       </figure>
-      <div class="callout warn"><span class="label">Fact check · TLS 1.3</span><p>The exchange above is the <b>RSA key exchange</b> of TLS 1.2 and earlier. Wikipedia notes it has no <b>forward secrecy</b>: anyone who later obtains the server’s private key can decrypt recorded traffic. <b>TLS 1.3</b> (RFC 8446, 2018) removed static RSA key exchange and requires ephemeral <b>(EC)DHE</b> key agreement, so each session’s key is thrown away after use.<a class="src" href="#s17">[17]</a> The goal, a shared symmetric key, is the same.</p></div>
+      <div class="callout warn"><span class="label">Fact check · TLS 1.3</span><p>The exchange above is the <b>RSA key exchange</b> of TLS 1.2 and earlier, which has no <b>forward secrecy</b>: anyone who later obtains the server’s private key can decrypt recorded traffic. <b>TLS 1.3</b> (RFC 8446, 2018) removed static RSA key exchange and requires ephemeral <b>(EC)DHE</b> key agreement, so each session key is thrown away after use.<a class="src" href="#s5">[5]</a> The goal, a shared symmetric key, stays the same.</p></div>
 
-      <h3 id="certs">Certificates and authorities</h3>
-      <p>The handshake alone has a gap: a <b>man in the middle</b> could generate a certificate of its own, pretend to be the server and send malicious content. Browsers close it by checking the certificate’s <b>signature</b>, which must come from one of the trusted <b>certificate authorities</b> (CAs) built into Chrome, Firefox, Safari and others. With no trusted signature, the browser warns the user. A server gets a signed certificate by proving its identity to a CA.<a class="src" href="#s6">[6]</a> So HTTPS does two jobs:<a class="src" href="#s6">[6]</a></p>
+      <h3 id="certs">Proving who is on the other end</h3>
+      <p>Encryption alone leaves a gap. A <b>man in the middle</b> could generate a certificate of its own, pretend to be the server and send malicious content. Browsers close the gap by checking the certificate’s <b>signature</b>, which must come from one of the <b>certificate authorities</b> (CAs) that Chrome, Firefox, Safari and other browsers trust. Without a trusted signature, the browser warns the user. A server gets a signed certificate by proving its identity to a CA.<a class="src" href="#s4">[4]</a> HTTPS therefore does two jobs:</p>
       <div class="prosCons">
         <div class="pro"><h4>Authenticity</h4><ul><li>The domain shown in the browser is the one you are actually talking to.</li></ul></div>
         <div class="pro"><h4>Confidentiality</h4><ul><li>All communication between the browser and that domain is encrypted.</li></ul></div>
       </div>
-      <p>The guide describes two ways to get a certificate. The <b>paid</b> route: buy one from a CA, generate a <b>certificate signing request</b> on your server, prove you own the domain, then install the signed certificate. The <b>free</b> route: <a href="https://letsencrypt.org/">Let’s Encrypt</a>, which can be free because the whole process of creation, validation and renewal is automated; EFF’s <b>Certbot</b> walks through setup for each server.<a class="src" href="#s6">[6]</a></p>
+      <p>A certificate can be bought: buy one from a CA, generate a <b>certificate signing request</b> (CSR) on the server, prove you own the domain, then install the signed certificate. Or it can be free from <a href="https://letsencrypt.org/">Let’s Encrypt</a>, which automates creation, validation and renewal; EFF’s <b>Certbot</b> sets it up for each server.<a class="src" href="#s4">[4]</a></p>
 
       <h3 id="tls-config">Configuring TLS</h3>
-      <p>The guide’s HTTPS chapter lists best practices with nginx examples, and points to Mozilla’s SSL configuration generator for Apache and other servers.<a class="src" href="#s6">[6]</a> Table 16.1 pairs each with the attack it stops and, where the advice has aged, what applies now.</p>
+      <p>A valid certificate is not enough on its own. The server must also refuse the old protocol versions and weak ciphers that known attacks exploit. Table 16.1 pairs each recommended setting with the attack it stops and its status today. Mozilla’s SSL Configuration Generator produces current settings for nginx, Apache and other servers.<a class="src" href="#s4">[4]</a></p>
       <div class="tablewrap">
         <table class="t161">
           <colgroup><col style="width:22%"><col style="width:37%"><col style="width:41%"></colgroup>
-          <caption class="tcap"><b>Table 16.1</b> TLS configuration advice from the guide,<a class="src" href="#s6">[6]</a> with current status from the API checklist<a class="src" href="#s2">[2]</a> and outside sources.<a class="src" href="#s17">[17]</a><a class="src" href="#s18">[18]</a><a class="src" href="#s19">[19]</a></caption>
+          <caption class="tcap"><b>Table 16.1</b> TLS configuration practices,<a class="src" href="#s4">[4]</a> with their current status.<a class="src" href="#s6">[6]</a><a class="src" href="#s5">[5]</a><a class="src" href="#s7">[7]</a><a class="src" href="#s8">[8]</a></caption>
           <thead><tr><th>Practice</th><th>Why</th><th>Status today</th></tr></thead>
           <tbody>
-            <tr><td>Patch <b>OpenSSL</b> regularly</td><td>Protects against library bugs such as <b>Heartbleed</b>.</td><td>Still applies; both checklists ask for timely updates.<a class="src" href="#s2">[2]</a><a class="src" href="#s4">[4]</a></td></tr>
-            <tr><td>Prefer server ciphers; disable weak ones (RC4, MD5, export, NULL)</td><td>Server-side protection against <b>BEAST</b>, a 2011 attack on CBC mode in TLS 1.0.<a class="src" href="#s17">[17]</a></td><td>Still applies. The API checklist asks for “secure ciphers”; use a current generator rather than the guide’s cipher string, which still includes 3DES suites.</td></tr>
-            <tr><td>Drop SSLv2 and SSLv3</td><td><b>POODLE</b> (SSL 3.0 padding attack) and <b>DROWN</b> (abuse of SSLv2 support to break modern connections).<a class="src" href="#s17">[17]</a></td><td>Still applies, and now goes further: the guide allowed TLS 1.1, but RFC 8996 (March 2021) says TLS 1.0 and 1.1 <b>must not be used</b>.<a class="src" href="#s18">[18]</a> The API checklist asks for TLS 1.2+.<a class="src" href="#s2">[2]</a></td></tr>
-            <tr><td>Generate your own 4096-bit Diffie-Hellman parameters</td><td>The guide notes nginx’s default was a 1024-bit prime shared by every default install. The <b>Logjam</b> team (2015) estimates a nation-state could break a 1024-bit prime, and breaking the most common one exposes about 18% of the top million HTTPS domains.<a class="src" href="#s19">[19]</a></td><td>Still relevant wherever finite-field DHE cipher suites are enabled.</td></tr>
-            <tr><td>Send the <b>HSTS</b> header</td><td>Stops <b>SSL stripping</b>, where an attacker silently downgrades a visitor to HTTP. Safe only once <i>all</i> traffic redirects to HTTPS. The guide’s example: <code class="wrap">Strict-Transport-Security: max-age=31536000; includeSubdomains</code></td><td>Still applies. Both checklists ask for HSTS; the developer checklist adds the <a href="https://hstspreload.org/">HSTS preload list</a>, an opt-in list of HTTPS-only sites built into browsers.<a class="src" href="#s2">[2]</a><a class="src" href="#s4">[4]</a><a class="src" href="#s6">[6]</a></td></tr>
+            <tr><td>Patch <b>OpenSSL</b> regularly</td><td>Protects against library bugs such as <b>Heartbleed</b>.<a class="src" href="#s4">[4]</a></td><td>Still applies; timely updates remain standard advice.<a class="src" href="#s6">[6]</a><a class="src" href="#s9">[9]</a></td></tr>
+            <tr><td>Prefer server ciphers; disable weak ones (RC4, MD5, export, NULL)</td><td>Server-side protection against <b>BEAST</b>, a 2011 attack on CBC mode in TLS 1.0.<a class="src" href="#s5">[5]</a></td><td>Still applies, as “secure ciphers”.<a class="src" href="#s6">[6]</a> Use a current generator rather than the published 2016 cipher string, which still includes 3DES suites.<a class="src" href="#s4">[4]</a></td></tr>
+            <tr><td>Drop SSLv2 and SSLv3</td><td><b>POODLE</b> (SSL 3.0 padding attack) and <b>DROWN</b> (abuse of SSLv2 support to break modern connections).<a class="src" href="#s5">[5]</a></td><td>Still applies, and goes further. Older advice still allowed TLS 1.1,<a class="src" href="#s4">[4]</a> but RFC 8996 (March 2021) says TLS 1.0 and 1.1 <b>must not be used</b>.<a class="src" href="#s7">[7]</a> Current checklists ask for TLS 1.2 or newer.<a class="src" href="#s6">[6]</a></td></tr>
+            <tr><td>Generate your own 4096-bit Diffie-Hellman parameters</td><td>nginx’s default was a 1024-bit prime shared by every default install.<a class="src" href="#s4">[4]</a> The <b>Logjam</b> team (2015) estimates that a nation-state could break a 1024-bit prime, and breaking the most common one exposes about 18% of the top million HTTPS domains.<a class="src" href="#s8">[8]</a></td><td>Still relevant wherever finite-field DHE cipher suites are enabled.</td></tr>
+            <tr><td>Send the <b>HSTS</b> header</td><td>Stops <b>SSL stripping</b>, where an attacker silently downgrades a visitor to HTTP. Safe only once <i>all</i> traffic redirects to HTTPS. Example: <code class="wrap">Strict-Transport-Security: max-age=31536000; includeSubdomains</code><a class="src" href="#s4">[4]</a></td><td>Still applies.<a class="src" href="#s6">[6]</a><a class="src" href="#s9">[9]</a> A site can also join the <a href="https://hstspreload.org/">HSTS preload list</a>, an opt-in list of HTTPS-only sites built into browsers.<a class="src" href="#s9">[9]</a><a class="src" href="#s4">[4]</a></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3 id="pinning">Pinning in mobile apps</h3>
-      <p>HTTPS only helps while the trusted CAs deserve trust. Anyone holding a device can create their own CA, tell Android or iOS to trust it, and then sit between the app and the server, swapping in certificates generated on the fly. They act as the server to the app and as the client to the server, and read every API call.<a class="src" href="#s6">[6]</a></p>
+      <h3 id="pinning">When the device is not trusted</h3>
+      <p>HTTPS protects traffic only while the CAs a device trusts deserve that trust. Anyone holding a device can create their own CA, tell Android or iOS to trust it, and sit between the app and its server, swapping in certificates generated on the fly. They act as the server to the app and as the client to the server, and can read every API call.<a class="src" href="#s4">[4]</a> Mobile apps defend against this with pinning:</p>
       <ul>
-        <li><b>Certificate pinning</b> hard-codes the server’s certificate in the app bundle and checks it before every API call. If the server’s certificate changes, or pinning is done wrong, users must update the app or it stops working.<a class="src" href="#s6">[6]</a></li>
-        <li><b>Public key pinning</b> pins the server’s <b>public key</b> instead. Sites such as Google rotate certificates but keep the key, so the app survives rotation without an update.<a class="src" href="#s6">[6]</a></li>
+        <li><b>Certificate pinning</b> hard-codes the server’s certificate in the app bundle and checks it before every API call. If the server’s certificate changes, or pinning is done wrong, users must update the app or it stops working.<a class="src" href="#s4">[4]</a></li>
+        <li><b>Public key pinning</b> pins the server’s <b>public key</b> instead. Sites such as Google rotate certificates but keep the key, so the app survives rotation without an update.<a class="src" href="#s4">[4]</a></li>
       </ul>
-      <p>The guide also warns that a company-issued phone or laptop may have extra CAs installed so the company can read your traffic, and shows where to check them in iOS and Android settings.<a class="src" href="#s6">[6]</a></p>
-      <div class="callout warn"><span class="label">Fact check · pinning on the web</span><p>The developer checklist links pinning to <b>HTTP Public Key Pinning</b> (HPKP), a header that let websites pin keys. Browsers deprecated HPKP from 2017 and have since removed it (Chrome 72, Firefox 78) in favour of Certificate Transparency.<a class="src" href="#s20">[20]</a> Pinning inside native apps, as described above, is unaffected; OWASP keeps a Pinning Cheat Sheet under its cryptographic-failures category.<a class="src" href="#s8">[8]</a></p></div>
+      <p>For the same reason, a company-issued phone or laptop may carry extra trusted CAs that let the company read its traffic.<a class="src" href="#s4">[4]</a></p>
+      <div class="callout warn"><span class="label">Fact check · pinning on the web</span><p>Websites once had their own pinning header, <b>HTTP Public Key Pinning</b> (HPKP), and some checklists still recommend it.<a class="src" href="#s9">[9]</a> Browsers deprecated it from 2017 and have since removed it (Chrome 72, Firefox 78) in favour of Certificate Transparency.<a class="src" href="#s10">[10]</a> Pinning inside native apps is unaffected and is still a recommended defence against cryptographic failures.<a class="src" href="#s11">[11]</a></p></div>
+      <div class="callout tip"><span class="label">In short</span><p>TLS protects the app’s data between phone and server. Encryption keeps it private, certificates prove the server’s identity, and current settings keep known attacks out. Once the data arrives, it needs a different kind of protection.</p></div>
+    </section>
 
-      <h3 id="passwords">At rest: hashing passwords</h3>
-      <p>Encryption in transit does nothing for data once it is stored. The guide uses passwords to explain what “at rest” protection looks like:<a class="src" href="#s5">[5]</a></p>
+    <!-- ===================== 16.2 ===================== -->
+    <section id="rest">
+      <h2><span class="num">16.2</span>Data at rest</h2>
+      <p>Encryption in transit does nothing once data is stored: if the database leaks, whatever it keeps in plain text leaks with it.<a class="src" href="#s2">[2]</a> The app protects stored data in two ways, depending on whether it ever needs to read the data back.<a class="src" href="#s12">[12]</a></p>
+
+      <h3 id="passwords">Passwords: hash, never store</h3>
+      <p>The app never needs to read a user’s password, only to check it. So it stores a <b>hash</b> of the password and compares hashes at login:<a class="src" href="#s2">[2]</a></p>
       <div class="terms wide">
         <div><b>Hash</b><span>A garbled representation of the password with almost no way back to the original. At login, the typed password is hashed and compared with the stored hash.</span></div>
         <div><b>Slow on purpose</b><span>A fast hash lets an attacker hash every short string and look the leaked hashes up. A slow hash makes building that table expensive.</span></div>
-        <div><b>Rainbow table</b><span>The guide’s name for such a precomputed table of hashes. Strictly, a rainbow table stores hash <i>chains</i> to save space; a full list of hashes is a lookup table.<a class="src" href="#s27">[27]</a></span></div>
+        <div><b>Rainbow table</b><span>A precomputed table used to reverse hashes. Strictly, a rainbow table stores hash <i>chains</i> to save space; a full list of hashes is a lookup table.<a class="src" href="#s13">[13]</a></span></div>
         <div><b>Salt</b><span>A small random string added to each password before hashing and stored in plain text beside the hash. The attacker now needs a separate table per salt.</span></div>
         <div><b>Collision</b><span>Two inputs with the same hash. They exist, but nobody should be able to produce them on purpose. Researchers did so with MD5 to forge an SSL certificate, so browsers phased MD5 out, and later SHA-1.</span></div>
-        <div><b>bcrypt</b><span>The guide’s one rule: never store plain-text passwords; use bcrypt. The checklist adds that bcrypt salts for you.<a class="src" href="#s4">[4]</a></span></div>
+        <div><b>bcrypt</b><span>A slow password hash that salts for you.<a class="src" href="#s9">[9]</a> The one rule to remember: never store passwords in plain text.</span></div>
       </div>
       <p>Figure 16.4 shows why the salt matters. Two users choose the same password; without salts their stored hashes match, so cracking one cracks both, and one table cracks everyone.</p>
       <figure>
@@ -941,32 +959,49 @@ td code.wrap{white-space:normal;word-break:break-word}
           </div>
           <p class="sim-out" id="hpOut"></p>
         </div>
-        <figcaption><b>Figure 16.4</b> Interactive. Hashes are computed live in your browser with SHA-256 so the effect of salting is visible; they are truncated to 24 hex digits. SHA-256 is used here only for illustration: OWASP lists fast hashes such as SHA-256 as unsuitable for passwords.<a class="src" href="#s11">[11]</a> Concept from the guide;<a class="src" href="#s5">[5]</a> passwords from its chapter title “dadada, 123456 and cute@123”.<a class="src" href="#s3">[3]</a></figcaption>
+        <figcaption><b>Figure 16.4</b> Interactive. Salting, computed live in your browser with SHA-256 and truncated to 24 hex digits.<a class="src" href="#s2">[2]</a> SHA-256 is used here only to make the effect visible: fast hashes such as SHA-256 are unsuitable for real passwords.<a class="src" href="#s12">[12]</a> The example passwords come from the chapter title “dadada, 123456 and cute@123”.<a class="src" href="#s14">[14]</a></figcaption>
       </figure>
-      <div class="callout warn"><span class="label">Fact check · which hash?</span><p>OWASP’s Password Storage Cheat Sheet, listed under the Top Ten, now ranks <b>Argon2id</b> first, then <b>scrypt</b>, and keeps <b>bcrypt</b> for legacy systems (work factor 10 or more, passwords up to 72 bytes), with <b>PBKDF2</b> where FIPS-140 compliance is required. It agrees that modern libraries generate and manage salts themselves.<a class="src" href="#s11">[11]</a></p></div>
+      <div class="callout warn"><span class="label">Fact check · which hash?</span><p>Current guidance ranks <b>Argon2id</b> first, then <b>scrypt</b>, keeps <b>bcrypt</b> for legacy systems (work factor 10 or more, passwords up to 72 bytes), and uses <b>PBKDF2</b> where FIPS-140 compliance is required. Modern libraries generate and manage salts themselves.<a class="src" href="#s12">[12]</a></p></div>
 
-      <h3 id="at-rest">At rest: encrypting data</h3>
-      <p>Passwords are hashed because the system never needs them back. Other stored data must be readable, so it is <b>encrypted</b> instead. OWASP draws the line: hashing is a <b>one-way</b> function, right for checking passwords; encryption is <b>two-way</b>, right for data such as an address that the profile page must display.<a class="src" href="#s11">[11]</a> The guide’s planned chapter “Plaintext != Encoding != Encryption != Hashing” makes the same point in its title.<a class="src" href="#s3">[3]</a></p>
-      <p>The guide notes that many apps store emails, addresses, location history and messages in plain text, protected only by the database.<a class="src" href="#s5">[5]</a> Its checklist suggests the cloud features that fix this, and the API checklist sets the rule:</p>
+      <h3 id="at-rest">Everything else: encrypt</h3>
+      <p>The app must show a member’s address again, so it cannot hash it. Data like this is <b>encrypted</b> instead: hashing is a <b>one-way</b> function, while encryption is <b>two-way</b>.<a class="src" href="#s12">[12]</a> In practice, many apps keep emails, addresses, location history and messages in plain text, protected only by the database.<a class="src" href="#s2">[2]</a> The fixes are routine:</p>
       <ul>
-        <li>Encrypt data in <b>Amazon S3</b> with server-side encryption, and use <b>encrypted EBS volumes</b> on EC2; even boot volumes can be encrypted.<a class="src" href="#s4">[4]</a></li>
-        <li>Use encryption on all sensitive data, and use server-side encryption only.<a class="src" href="#s2">[2]</a></li>
-        <li>Never log sensitive data such as card numbers, passwords or PINs: logs are data at rest too.<a class="src" href="#s2">[2]</a></li>
+        <li>Encrypt all sensitive data, using server-side encryption only.<a class="src" href="#s6">[6]</a></li>
+        <li>Turn on server-side encryption in <b>Amazon S3</b> and use <b>encrypted EBS volumes</b> on EC2; even boot volumes can be encrypted.<a class="src" href="#s9">[9]</a></li>
+        <li>Never log sensitive data such as card numbers, passwords or PINs. Logs are data at rest too.<a class="src" href="#s6">[6]</a></li>
       </ul>
+      <div class="callout tip"><span class="label">In short</span><p>Hash what the app only needs to check, encrypt what it needs to read, and keep secrets out of logs. With data protected wherever it sits, the next risk comes from the data users send in.</p></div>
     </section>
 
-    <!-- ===================== 16.2 ===================== -->
+    <!-- ===================== 16.3 ===================== -->
     <section id="xss">
-      <h2><span class="num">16.2</span>Sanitize input: XSS</h2>
+      <h2><span class="num">16.3</span>Input as code: XSS</h2>
 
-      <h3 id="xss-what">What XSS is</h3>
-      <p><b>Cross-site scripting</b> (XSS) lets an attacker inject client-side scripts into pages that other users view. It is a form of <b>code injection</b>, and it can bypass the <b>same-origin policy</b>, which only lets content share permissions when the URI scheme, host name and port match.<a class="src" href="#s14">[14]</a> Microsoft security engineers coined the term in January 2000. XSS has since overtaken buffer overflows as the most commonly reported public vulnerability, and researchers in 2007 estimated that up to 68% of websites were likely open to it.<a class="src" href="#s14">[14]</a></p>
-      <p>Injected code can load more scripts, steal cookies and session data, deface the site, or pose as the real site to trick users into giving up secrets.<a class="src" href="#s5">[5]</a> The guide’s example is the <b>Samy worm</b> on MySpace (October 2005): over a million profiles displayed “but most of all, samy is my hero” within 20 hours. MySpace went offline to fix it, and its author was sentenced to three years’ probation with restricted computer use.<a class="src" href="#s5">[5]</a><a class="src" href="#s22">[22]</a></p>
+      <h3 id="root">Data or code?</h3>
+      <p>Sections 16.3 and 16.4 share one root cause. The app takes text from users and hands it to an <b>interpreter</b>: the browser when it displays a profile, the database when it runs a query. If the interpreter cannot tell where the data ends, input meant as data runs as code. SQL, for example, cannot tell code from data at all.<a class="src" href="#s2">[2]</a> The OWASP Top Ten therefore groups both attacks under one category, <b>Injection</b>,<a class="src" href="#s15">[15]</a> and input sanitization is the largest group of mistakes among publicly disclosed bug reports (Table 16.8).<a class="src" href="#s16">[16]</a> One school of thought goes further and calls improper input handling the root of almost all security issues.<a class="src" href="#s2">[2]</a> Table 16.2 sets the two attacks side by side.</p>
+      <div class="tablewrap">
+        <table class="t162">
+          <colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+          <caption class="tcap"><b>Table 16.2</b> The two injection attacks of this unit, compared.<a class="src" href="#s15">[15]</a><a class="src" href="#s17">[17]</a><a class="src" href="#s18">[18]</a><a class="src" href="#s3">[3]</a><a class="src" href="#s19">[19]</a></caption>
+          <thead><tr><th></th><th>XSS (16.3)</th><th>SQL injection (16.4)</th></tr></thead>
+          <tbody>
+            <tr><td>Interpreter</td><td>The victim’s browser (HTML, JavaScript)</td><td>The database (SQL)</td></tr>
+            <tr><td>Where input gets in</td><td>Pages that display user content, such as a profile</td><td>Queries built from user input, such as a login form</td></tr>
+            <tr><td>What the attacker gains</td><td>Script running as the victim on the site: stealing cookies and session data, or posing as the real site</td><td>Reading, changing or destroying data; possibly admin rights on the database</td></tr>
+            <tr><td>Primary defence</td><td>Contextual output encoding</td><td>Parameterized queries</td></tr>
+            <tr><td>Further layers</td><td>HTML sanitization, HttpOnly cookies, Content Security Policy</td><td>Allow-list validation, least privilege</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="xss-what">How XSS works</h3>
+      <p><b>Cross-site scripting</b> (XSS) lets an attacker inject client-side scripts into pages that other users view. It is a form of <b>code injection</b>, and it can bypass the <b>same-origin policy</b>, which lets pages share permissions only when their URI scheme, host name and port match.<a class="src" href="#s3">[3]</a> Microsoft security engineers coined the term in January 2000. XSS has since overtaken buffer overflows as the most commonly reported public vulnerability, and researchers in 2007 estimated that up to 68% of websites were likely open to it.<a class="src" href="#s3">[3]</a></p>
+      <p>Injected code can load more scripts, steal cookies and session data, deface the site, or pose as the real site to trick users into giving up secrets.<a class="src" href="#s2">[2]</a> The best-known case is the <b>Samy worm</b> on MySpace (October 2005): over a million profiles displayed “but most of all, samy is my hero” within 20 hours. MySpace went offline to fix it, and its author was sentenced to three years’ probation with restricted computer use.<a class="src" href="#s2">[2]</a><a class="src" href="#s20">[20]</a></p>
 
       <h3 id="xss-types">Types of XSS</h3>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.2</b> Types of XSS, from Wikipedia.<a class="src" href="#s14">[14]</a></caption>
+          <caption class="tcap"><b>Table 16.3</b> Types of XSS.<a class="src" href="#s3">[3]</a></caption>
           <thead><tr><th>Type</th><th>Where the payload lives</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td><b>Reflected</b> (non-persistent)</td><td>Request parameters the server echoes back unescaped, at once. Delivered by a crafted link in an email or on a neutral site.</td><td>A search page that prints “Results for &lt;your query&gt;”.</td></tr>
@@ -978,8 +1013,8 @@ td code.wrap{white-space:normal;word-break:break-word}
         </table>
       </div>
 
-      <h3 id="xss-example">A stored attack, step by step</h3>
-      <p>Wikipedia’s example is a dating site that keeps members’ real names and emails private. Figure 16.5 follows it.<a class="src" href="#s14">[14]</a></p>
+      <h3 id="xss-example">A stored attack on the app</h3>
+      <p>Back in the dating app, members’ real names and emails are visible only to their owners. Figure 16.5 shows how one member steals them anyway with a stored attack.<a class="src" href="#s3">[3]</a></p>
       <figure>
         <div class="sim">
           <div class="sim-ctrls">
@@ -993,11 +1028,11 @@ td code.wrap{white-space:normal;word-break:break-word}
           <p class="step-title" id="xsTitle"></p>
           <p class="step-text" id="xsText"></p>
         </div>
-        <figcaption><b>Figure 16.5</b> Interactive. Stored XSS, following Wikipedia’s dating-site example.<a class="src" href="#s14">[14]</a> Switch the site to <i>Encodes output</i> and replay step 3 to see the defence from Table 16.3.</figcaption>
+        <figcaption><b>Figure 16.5</b> Interactive. Stored XSS in a dating site.<a class="src" href="#s3">[3]</a> Switch the site to <i>Encodes output</i> and replay step 3 to see the defence from Table 16.4.</figcaption>
       </figure>
 
       <h3 id="xss-demo">Markup or text?</h3>
-      <p>Every XSS bug comes down to one question: does the browser treat the user’s input as <b>text</b> or as <b>markup</b>? OWASP puts it as displaying input as data without executing it as code.<a class="src" href="#s12">[12]</a> Type into Figure 16.6, or pick a sample. Nothing you enter runs: the page parses it in an inert document only to report what a browser would build.</p>
+      <p>Every XSS bug comes down to one question: does the browser treat the input as <b>text</b> or as <b>markup</b>? Every defence aims to display input as data without executing it as code.<a class="src" href="#s17">[17]</a> Type into Figure 16.6, or pick a sample. Nothing you enter runs: the page parses it in an inert document only to report what a browser would build.</p>
       <figure>
         <div class="sim">
           <div class="sim-ctrls">
@@ -1019,14 +1054,14 @@ td code.wrap{white-space:normal;word-break:break-word}
           </div>
           <div class="verdict" id="xdVerdict" style="margin-top:10px"></div>
         </div>
-        <figcaption><b>Figure 16.6</b> Interactive. The left column lists the elements and attributes a browser would create from the input and flags those that run script. The right column applies OWASP’s HTML entity encoding (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>"</code>, <code>'</code>) and shows the result rendered as text.<a class="src" href="#s12">[12]</a> A <code>&lt;script&gt;</code> runs when a server writes it into a page, as in Figure 16.5, but MDN notes that one inserted later with <code>innerHTML</code> does not execute, while event handlers such as <code>onerror</code> still do.<a class="src" href="#s28">[28]</a></figcaption>
+        <figcaption><b>Figure 16.6</b> Interactive. The left column lists the elements and attributes a browser would create from the input and flags those that run script. The right column applies HTML entity encoding (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>"</code>, <code>'</code>) and shows the result as text.<a class="src" href="#s17">[17]</a> A <code>&lt;script&gt;</code> runs when a server writes it into a page, as in Figure 16.5; one inserted later with <code>innerHTML</code> does not execute, but event handlers such as <code>onerror</code> still do.<a class="src" href="#s21">[21]</a></figcaption>
       </figure>
 
       <h3 id="xss-defend">Defences</h3>
-      <p>The primer’s instruction is to sanitize input; the developer checklist adds the other half, <b>sanitize outputs</b> before displaying them.<a class="src" href="#s1">[1]</a><a class="src" href="#s4">[4]</a> Wikipedia and OWASP agree that the main defence is <b>contextual output encoding</b>, because browsers parse HTML, JavaScript, CSS and URLs differently and the wrong encoder can leave a hole.<a class="src" href="#s14">[14]</a><a class="src" href="#s12">[12]</a> Start with your framework’s automatic encoding and use an encoding library for the gaps.<a class="src" href="#s12">[12]</a></p>
+      <p>Sanitizing input is only half of the habit; the other half is sanitizing output before it is displayed.<a class="src" href="#s1">[1]</a><a class="src" href="#s9">[9]</a> The main defence is <b>contextual output encoding</b>. Browsers parse HTML, JavaScript, CSS and URLs differently, so the wrong encoder can leave a hole.<a class="src" href="#s3">[3]</a><a class="src" href="#s17">[17]</a> Start with the framework’s automatic encoding and use an encoding library for the gaps.<a class="src" href="#s17">[17]</a></p>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.3</b> Output encoding by where the data lands, summarized from OWASP’s XSS Prevention Cheat Sheet.<a class="src" href="#s12">[12]</a></caption>
+          <caption class="tcap"><b>Table 16.4</b> Output encoding by where the data lands.<a class="src" href="#s17">[17]</a></caption>
           <thead><tr><th>Context</th><th>Example</th><th>Encoding</th></tr></thead>
           <tbody>
             <tr><td>HTML body</td><td><code>&lt;div&gt;DATA&lt;/div&gt;</code></td><td>HTML entities: <code>&amp;</code>→<code>&amp;amp;</code>, <code>&lt;</code>→<code>&amp;lt;</code>, <code>&gt;</code>→<code>&amp;gt;</code>, <code>"</code>→<code>&amp;quot;</code>, <code>'</code>→<code>&amp;#x27;</code></td></tr>
@@ -1037,28 +1072,29 @@ td code.wrap{white-space:normal;word-break:break-word}
           </tbody>
         </table>
       </div>
-      <p>Around that core, the sources list further layers:</p>
+      <p>Further layers limit the damage if encoding is missed somewhere:</p>
       <div class="terms wide">
-        <div><b>HTML sanitization</b><span>When users must submit HTML, run it through a sanitizer such as <b>DOMPurify</b>. Blacklisting tags is error-prone.<a class="src" href="#s14">[14]</a></span></div>
-        <div><b>Safe sinks</b><span>Write untrusted values with <code>textContent</code> or <code>value</code>, which never execute, instead of <code>innerHTML</code>.<a class="src" href="#s12">[12]</a></span></div>
-        <div><b>HttpOnly cookies</b><span>Hide session cookies from page scripts, so injected code cannot read them; it can still act in the page.<a class="src" href="#s14">[14]</a></span></div>
-        <div><b>SameSite cookies</b><span><code>Strict</code> withholds the cookie from all cross-origin requests; <code>Lax</code> from unsafe ones (anything but GET, OPTIONS, TRACE).<a class="src" href="#s14">[14]</a></span></div>
-        <div><b>Content Security Policy</b><span>A header that allow-lists where content may load from. The checklist calls it important; OWASP calls it defence in depth, not the primary fix.<a class="src" href="#s4">[4]</a><a class="src" href="#s12">[12]</a></span></div>
-        <div><b>Trusted Types</b><span>Make DOM sinks reject plain strings unless they passed a vetted policy, so attacker strings cannot reach them.<a class="src" href="#s14">[14]</a><a class="src" href="#s12">[12]</a></span></div>
+        <div><b>HTML sanitization</b><span>When users must submit HTML, run it through a sanitizer such as <b>DOMPurify</b>. Blacklisting tags is error-prone.<a class="src" href="#s3">[3]</a></span></div>
+        <div><b>Safe sinks</b><span>Write untrusted values with <code>textContent</code> or <code>value</code>, which never execute, instead of <code>innerHTML</code>.<a class="src" href="#s17">[17]</a></span></div>
+        <div><b>HttpOnly cookies</b><span>Hide session cookies from page scripts, so injected code cannot read them; it can still act in the page.<a class="src" href="#s3">[3]</a></span></div>
+        <div><b>SameSite cookies</b><span><code>Strict</code> withholds the cookie from all cross-origin requests; <code>Lax</code> from unsafe ones (anything but GET, OPTIONS, TRACE).<a class="src" href="#s3">[3]</a></span></div>
+        <div><b>Content Security Policy</b><span>A header that allow-lists where content may load from. Important,<a class="src" href="#s9">[9]</a> but defence in depth rather than the primary fix.<a class="src" href="#s17">[17]</a></span></div>
+        <div><b>Trusted Types</b><span>Make DOM sinks reject plain strings unless they passed a vetted policy, so attacker strings cannot reach them.<a class="src" href="#s3">[3]</a><a class="src" href="#s17">[17]</a></span></div>
       </div>
-      <div class="callout warn"><span class="label">Fact check · X-XSS-Protection</span><p>The developer checklist recommends the <code>X-XSS-Protection</code> header.<a class="src" href="#s4">[4]</a> MDN now lists it as deprecated and non-standard, warns that the filter it controls can <i>create</i> XSS holes in otherwise safe sites, and recommends a strong Content Security Policy instead.<a class="src" href="#s21">[21]</a></p></div>
+      <div class="callout warn"><span class="label">Fact check · X-XSS-Protection</span><p>Some checklists still recommend the <code>X-XSS-Protection</code> header.<a class="src" href="#s9">[9]</a> It is now deprecated and non-standard, the filter it controls can <i>create</i> XSS holes in otherwise safe sites, and a strong Content Security Policy is recommended instead.<a class="src" href="#s22">[22]</a></p></div>
+      <div class="callout tip"><span class="label">In short</span><p>Treat every displayed value as text: encode it for where it lands, and sanitize the rare HTML you must accept. The database faces the same problem when input reaches a query.</p></div>
     </section>
 
-    <!-- ===================== 16.3 ===================== -->
+    <!-- ===================== 16.4 ===================== -->
     <section id="sqli">
-      <h2><span class="num">16.3</span>Parameterized queries: SQL injection</h2>
+      <h2><span class="num">16.4</span>Input as code: SQL injection</h2>
 
-      <h3 id="sqli-what">When data becomes code</h3>
-      <p><b>SQL injection</b> inserts malicious SQL into an entry field so that the application executes it, for example to dump the database. It exploits input that is not filtered for escape characters or not strongly typed.<a class="src" href="#s15">[15]</a> The guide names the root weakness: SQL cannot tell <b>code</b> from <b>data</b>, so a query built from user input lets an attacker supply code where data was expected.<a class="src" href="#s5">[5]</a> A successful attack can spoof identity, change or destroy data, disclose everything in the database, or make the attacker its administrator.<a class="src" href="#s15">[15]</a></p>
-      <p>It was first discussed publicly in a 1998 <i>Phrack</i> article by Jeff Forristal. OWASP ranked it the most critical web vulnerability in 2013; in 2021 its injection category was tested in 94% of applications.<a class="src" href="#s15">[15]</a><a class="src" href="#s9">[9]</a> The guide adds that SQL injection is a common way attackers get the data dumps behind breaches.<a class="src" href="#s5">[5]</a></p>
+      <h3 id="sqli-what">Same root, another interpreter</h3>
+      <p><b>SQL injection</b> inserts malicious SQL into an entry field so that the app executes it, for example to dump the database. It exploits input that is not filtered for escape characters or not strongly typed.<a class="src" href="#s19">[19]</a> A successful attack can spoof identity, change or destroy data, disclose everything in the database, or make the attacker its administrator.<a class="src" href="#s19">[19]</a></p>
+      <p>It was first discussed publicly in a 1998 <i>Phrack</i> article by Jeff Forristal, and the 2013 OWASP Top Ten ranked it the most critical web vulnerability. In the 2021 edition, 94% of applications were tested for some form of injection.<a class="src" href="#s19">[19]</a><a class="src" href="#s15">[15]</a> It is also a common way attackers get the data dumps behind breaches.<a class="src" href="#s2">[2]</a></p>
 
       <h3 id="sqli-demo">Concatenated vs parameterized</h3>
-      <p>The classic vulnerable code builds a query by gluing input into a string:<a class="src" href="#s15">[15]</a></p>
+      <p>Suppose the dating app’s login builds its query by gluing the typed name into a string:<a class="src" href="#s19">[19]</a></p>
       <pre><code>statement = "SELECT * FROM users WHERE name = '" + userName + "';"</code></pre>
       <p>Figure 16.7 runs that query against a three-row <code>users</code> table, next to the parameterized version. Try the samples, or type your own input.</p>
       <figure>
@@ -1083,10 +1119,10 @@ td code.wrap{white-space:normal;word-break:break-word}
           </div>
           <div class="legend" style="margin-top:10px"><span><i class="sq" style="background:var(--accent-soft);border:1px solid var(--accent)"></i>input read as data</span><span><i class="sq" style="background:color-mix(in srgb, var(--bad) 22%, transparent);border:1px solid var(--bad)"></i>input read as SQL code</span><span><i class="sq" style="background:var(--bg);border:1px dashed var(--muted)"></i>commented out (ignored by the database)</span></div>
         </div>
-        <figcaption><b>Figure 16.7</b> Interactive. Samples from Wikipedia’s SQL injection article.<a class="src" href="#s15">[15]</a> The colouring is computed: the page scans the final query for where the string literal and comments start and end. Results come from a small simulation, not a real database. <i>O’Brien</i> shows a harmless input that still breaks the concatenated query.</figcaption>
+        <figcaption><b>Figure 16.7</b> Interactive. Sample inputs from known attack forms.<a class="src" href="#s19">[19]</a> The colouring is computed: the page scans the final query for where the string literal and comments start and end. Results come from a small simulation, not a real database. <i>O’Brien</i> shows a harmless input that still breaks the concatenated query.</figcaption>
       </figure>
-      <p>With a parameterized query, the SQL is written first with a placeholder, and the value is sent separately and typed, so it is never parsed as SQL.<a class="src" href="#s15">[15]</a> OWASP’s example: the input <code>tom' or '1'='1</code> makes the database look for a user whose name is literally that whole string.<a class="src" href="#s13">[13]</a></p>
-      <pre><code><span class="c">// Java, from OWASP's SQL Injection Prevention Cheat Sheet</span>
+      <p>A <b>parameterized query</b> writes the SQL first with a placeholder; the value is sent separately and typed, so it is never parsed as SQL.<a class="src" href="#s19">[19]</a> The input <code>tom' or '1'='1</code>, for example, makes the database look for a user whose name is literally that whole string.<a class="src" href="#s18">[18]</a></p>
+      <pre><code><span class="c">// Java prepared statement</span>
 String query = "SELECT account_balance FROM user_data WHERE user_name = ? ";
 PreparedStatement pstmt = connection.prepareStatement(query);
 pstmt.setString(1, custname);
@@ -1095,7 +1131,7 @@ ResultSet results = pstmt.executeQuery();</code></pre>
       <h3 id="sqli-forms">Forms of attack</h3>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.4</b> Forms of SQL injection described by Wikipedia.<a class="src" href="#s15">[15]</a></caption>
+          <caption class="tcap"><b>Table 16.5</b> Forms of SQL injection.<a class="src" href="#s19">[19]</a></caption>
           <thead><tr><th>Form</th><th>How it works</th></tr></thead>
           <tbody>
             <tr><td><b>Tautology</b></td><td><code>' OR '1'='1</code> makes the <code>WHERE</code> clause always true. Comment markers (<code>--</code>, <code>/*</code>) cut off the rest of the query.</td></tr>
@@ -1109,63 +1145,65 @@ ResultSet results = pstmt.executeQuery();</code></pre>
       </div>
 
       <h3 id="sqli-defend">Defences in order</h3>
-      <p>OWASP ranks four primary defences and recommends two additional ones for defence in depth.<a class="src" href="#s13">[13]</a></p>
+      <p>Four primary defences are ranked from safest to most fragile:<a class="src" href="#s18">[18]</a></p>
       <ol class="steps">
-        <li><b>Prepared statements with parameterized queries.</b> The database always tells code from data, whatever the input. This is the primer’s rule.<a class="src" href="#s1">[1]</a><a class="src" href="#s13">[13]</a></li>
-        <li><b>Properly built stored procedures</b>, which have the same effect as parameterized queries when implemented safely.<a class="src" href="#s13">[13]</a> An <b>ORM</b> that builds queries for you is also listed, though ORMs can still be vulnerable through raw SQL.<a class="src" href="#s15">[15]</a></li>
-        <li><b>Allow-list input validation</b>, for the parts of a query that cannot be parameters, such as table names or sort order.<a class="src" href="#s13">[13]</a></li>
-        <li><b>Escaping all user input</b>, strongly discouraged: it is database-specific and fragile, and OWASP cannot guarantee it works.<a class="src" href="#s13">[13]</a></li>
+        <li><b>Prepared statements with parameterized queries.</b> The database always tells code from data, whatever the input. This is the third habit.<a class="src" href="#s1">[1]</a><a class="src" href="#s18">[18]</a></li>
+        <li><b>Properly built stored procedures</b>, which have the same effect as parameterized queries when implemented safely.<a class="src" href="#s18">[18]</a> An <b>ORM</b> that builds queries for you is another option, though ORMs can still be vulnerable through raw SQL.<a class="src" href="#s19">[19]</a></li>
+        <li><b>Allow-list input validation</b>, for the parts of a query that cannot be parameters, such as table names or sort order.<a class="src" href="#s18">[18]</a></li>
+        <li><b>Escaping all user input</b>, strongly discouraged: it is database-specific and fragile, and cannot be guaranteed to work.<a class="src" href="#s18">[18]</a></li>
       </ol>
-      <p>The additional defences are <b>least privilege</b> for every database account, so a successful injection can do less (section 16.4), and allow-list validation as a second check.<a class="src" href="#s13">[13]</a> The developer checklist adds two habits from the same family: never build JSON by string concatenation, and sanitize input reused in features such as CSV import.<a class="src" href="#s4">[4]</a></p>
+      <p>Two more defences add depth: <b>least privilege</b> for every database account, so that a successful injection can do less, and allow-list validation as a second check.<a class="src" href="#s18">[18]</a> The same thinking applies beyond SQL: never build JSON by string concatenation, and sanitize input reused in features such as CSV import.<a class="src" href="#s9">[9]</a></p>
 
       <h3 id="sqli-cases">Notable breaches</h3>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.5</b> A selection of SQL injection incidents listed by Wikipedia.<a class="src" href="#s15">[15]</a></caption>
+          <caption class="tcap"><b>Table 16.6</b> A selection of SQL injection incidents.<a class="src" href="#s19">[19]</a></caption>
           <thead><tr><th>Year</th><th>Target</th><th>What happened</th></tr></thead>
           <tbody>
             <tr><td>2002</td><td>Guess.com</td><td>Over 200,000 names, card numbers and expiry dates exposed.</td></tr>
             <tr><td>2009</td><td>Heartland, 7-Eleven, Hannaford</td><td>Albert Gonzalez and two others charged with stealing 130 million card numbers.</td></tr>
             <tr><td>2011</td><td>Sony Pictures</td><td>LulzSec claimed about a million users’ data, with plain-text passwords; Sony put the figure near 37,500.<a class="src" href="#s23">[23]</a></td></tr>
             <tr><td>2012</td><td>Yahoo! Voices</td><td>About 450,000 plain-text logins stolen with a union-based attack.</td></tr>
-            <tr><td>2015</td><td>TalkTalk</td><td>Customer details stolen from a legacy web portal; the article gives both 156,959 and about 400,000.</td></tr>
+            <tr><td>2015</td><td>TalkTalk</td><td>Customer details stolen from a legacy web portal; reported figures range from 156,959 to about 400,000.</td></tr>
             <tr><td>2023</td><td>MOVEit</td><td>The Clop group used a flaw to plant a webshell and take data from organizations including British Airways and the BBC.</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout warn"><span class="label">Fact check · two Sony hacks</span><p>The guide says LulzSec used SQL injection in “the SONY pictures hack” and, in the same breath, credits it with leaked executive details and a passwords spreadsheet.<a class="src" href="#s5">[5]</a> Those are two different events. LulzSec’s claimed SQL injection was in June 2011.<a class="src" href="#s23">[23]</a> The large leak of emails, films and employee data was the November 2014 hack, claimed by “Guardians of Peace” and attributed by US officials to North Korea.<a class="src" href="#s24">[24]</a> The guide’s link for the LulzSec claim also points to an unrelated Wi-Fi article.</p></div>
-      <p>The attack even has a nickname: a 2007 xkcd strip about a student named <code>Robert'); DROP TABLE Students;--</code> is why SQL injection is nicknamed “<a href="https://xkcd.com/327/">Bobby Tables</a>”.<a class="src" href="#s15">[15]</a></p>
+      <div class="callout warn"><span class="label">Fact check · two Sony hacks</span><p>One account credits a single LulzSec SQL injection with leaked executive details and a passwords spreadsheet.<a class="src" href="#s2">[2]</a> Those come from two different events. LulzSec’s claimed SQL injection was in June 2011.<a class="src" href="#s23">[23]</a> The large leak of emails, films and employee data was the November 2014 hack, claimed by “Guardians of Peace” and attributed by US officials to North Korea.<a class="src" href="#s24">[24]</a></p></div>
+      <p>The attack even has a nickname: a 2007 xkcd strip about a student named <code>Robert'); DROP TABLE Students;--</code> is why SQL injection is called “<a href="https://xkcd.com/327/">Bobby Tables</a>”.<a class="src" href="#s19">[19]</a></p>
+      <div class="callout tip"><span class="label">In short</span><p>Send values as parameters so the database never parses them as SQL, and validate anything that cannot be a parameter. Defences still fail, so the database account should be able to do as little as possible. That is the last habit.</p></div>
     </section>
 
-    <!-- ===================== 16.4 ===================== -->
+    <!-- ===================== 16.5 ===================== -->
     <section id="least">
-      <h2><span class="num">16.4</span>Least privilege</h2>
+      <h2><span class="num">16.5</span>Least privilege</h2>
+      <p>The first three habits try to stop an attack. Least privilege assumes one will eventually succeed and limits what it can reach.<a class="src" href="#s18">[18]</a><a class="src" href="#s25">[25]</a></p>
 
       <h3 id="least-what">The principle</h3>
-      <p>The <b>principle of least privilege</b> (PoLP), also called minimal privilege or <b>least authority</b> (PoLA), says every module, whether a process, a user or a program, may access only the information and resources it needs for its legitimate purpose. Applied to people it is called <b>least user access</b>.<a class="src" href="#s16">[16]</a></p>
-      <blockquote>Every program and every privileged user of the system should operate using the least amount of privilege necessary to complete the job.<cite>Jerome Saltzer (1974), quoted by Wikipedia<a class="src" href="#s16">[16]</a></cite></blockquote>
-      <p>Wikipedia calls Version 6 Unix’s <code>login</code> program probably the oldest example: it starts with super-user rights and drops them with <code>setuid()</code> once they are no longer needed.<a class="src" href="#s16">[16]</a></p>
+      <p>The <b>principle of least privilege</b> (PoLP), also called minimal privilege or <b>least authority</b> (PoLA), says every module, whether a process, a user or a program, may access only the information and resources it needs for its legitimate purpose. Applied to people, it is called <b>least user access</b>.<a class="src" href="#s25">[25]</a></p>
+      <blockquote>Every program and every privileged user of the system should operate using the least amount of privilege necessary to complete the job.<cite>Jerome Saltzer, 1974<a class="src" href="#s25">[25]</a></cite></blockquote>
+      <p>Probably the oldest example is the <code>login</code> program of Version 6 Unix: it starts with super-user rights and drops them with <code>setuid()</code> once they are no longer needed.<a class="src" href="#s25">[25]</a></p>
 
-      <h3 id="least-examples">In practice</h3>
-      <p>The sources apply the principle at every layer of a system:</p>
+      <h3 id="least-examples">At every layer</h3>
+      <p>For the dating app, the principle reaches from the operating system to the API (Table 16.7).</p>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.6</b> Least privilege at each layer, gathered from the linked sources.</caption>
+          <caption class="tcap"><b>Table 16.7</b> Least privilege at each layer.<a class="src" href="#s6">[6]</a><a class="src" href="#s9">[9]</a><a class="src" href="#s18">[18]</a><a class="src" href="#s25">[25]</a></caption>
           <thead><tr><th>Layer</th><th>Too much privilege</th><th>Least privilege</th></tr></thead>
           <tbody>
-            <tr><td>Operating system</td><td>Working day to day as an administrator.</td><td>Work in a normal account; open a password-protected privileged one only when needed.<a class="src" href="#s16">[16]</a></td></tr>
-            <tr><td>Service account</td><td>A backup account that can also install software.</td><td>The account runs only backup applications.<a class="src" href="#s16">[16]</a></td></tr>
-            <tr><td>Database server</td><td>The DBMS runs as <code>root</code> or system.</td><td>Run it under a restricted OS account.<a class="src" href="#s13">[13]</a></td></tr>
-            <tr><td>Application’s DB user</td><td>One admin account shared by every app.</td><td>A separate user per app. A login page gets <code>SELECT</code> on the user table; only sign-up gets <code>INSERT</code>. Views can hide columns.<a class="src" href="#s13">[13]</a></td></tr>
-            <tr><td>API resources</td><td><code>/user/654321/orders</code>, where any ID can be tried.</td><td><code>/me/orders</code>, scoped to the logged-in user, with UUIDs instead of counting IDs.<a class="src" href="#s2">[2]</a><a class="src" href="#s4">[4]</a></td></tr>
-            <tr><td>OAuth apps</td><td>Every app gets every permission.</td><td>Define a default scope and validate the scopes each app asks for.<a class="src" href="#s2">[2]</a></td></tr>
-            <tr><td>People</td><td>Everyone can query the user database.</td><td>Limit access to user databases to those who need it.<a class="src" href="#s4">[4]</a></td></tr>
+            <tr><td>Operating system</td><td>Working day to day as an administrator.</td><td>Work in a normal account; open a password-protected privileged one only when needed.<a class="src" href="#s25">[25]</a></td></tr>
+            <tr><td>Service account</td><td>A backup account that can also install software.</td><td>The account runs only backup applications.<a class="src" href="#s25">[25]</a></td></tr>
+            <tr><td>Database server</td><td>The DBMS runs as <code>root</code> or system.</td><td>Run it under a restricted OS account.<a class="src" href="#s18">[18]</a></td></tr>
+            <tr><td>Application’s DB user</td><td>One admin account shared by every app.</td><td>A separate user per app. A login page gets <code>SELECT</code> on the user table; only sign-up gets <code>INSERT</code>. Views can hide columns.<a class="src" href="#s18">[18]</a></td></tr>
+            <tr><td>API resources</td><td><code>/user/654321/orders</code>, where any ID can be tried.</td><td><code>/me/orders</code>, scoped to the logged-in user, with UUIDs instead of counting IDs.<a class="src" href="#s6">[6]</a><a class="src" href="#s9">[9]</a></td></tr>
+            <tr><td>OAuth apps</td><td>Every app gets every permission.</td><td>Define a default scope and validate the scopes each app asks for.<a class="src" href="#s6">[6]</a></td></tr>
+            <tr><td>People</td><td>Everyone can query the user database.</td><td>Limit access to user databases to those who need it.<a class="src" href="#s9">[9]</a></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3 id="bracketing">Privilege bracketing</h3>
-      <p>Privileges also have a time dimension. <b>Privilege bracketing</b> takes a privilege at the last possible moment and drops it as soon as it is no longer strictly needed, which shrinks the window in which buggy code can misuse it.<a class="src" href="#s16">[16]</a> Figure 16.8 compares the two approaches for a program like Unix <code>login</code>.</p>
+      <h3 id="bracketing">Over time</h3>
+      <p>Privileges also have a time dimension. <b>Privilege bracketing</b> takes a privilege at the last possible moment and drops it as soon as it is no longer strictly needed, which shrinks the window in which buggy code can misuse it.<a class="src" href="#s25">[25]</a> Figure 16.8 compares the two approaches for a program like Unix <code>login</code>.</p>
       <figure>
         <div class="figwrap">
           <svg viewBox="0 0 680 190" role="img" aria-labelledby="f8T"><title id="f8T">Two timelines for the same program. Without bracketing, elevated privilege covers the whole run, so a bug anywhere can misuse it. With bracketing, privilege is held only during the short step that needs it, then dropped.</title>
@@ -1184,7 +1222,7 @@ ResultSet results = pstmt.executeQuery();</code></pre>
             <text x="170" y="182" class="s-ts">A bug in the shaded red span can use the extra privilege; with bracketing that span is short.</text>
           </svg>
         </div>
-        <figcaption><b>Figure 16.8</b> Privilege bracketing. Drawn for this guide from Wikipedia’s description.<a class="src" href="#s16">[16]</a></figcaption>
+        <figcaption><b>Figure 16.8</b> Privilege bracketing, drawn for this page.<a class="src" href="#s25">[25]</a></figcaption>
       </figure>
 
       <h3 id="least-why">Benefits and limits</h3>
@@ -1197,37 +1235,39 @@ ResultSet results = pstmt.executeQuery();</code></pre>
         <div class="con"><h4>Limits</h4><ul>
           <li>There are several competing definitions of “true” least privilege.</li>
           <li>Programs are too complex to predict every resource they need, so granted privileges exceed the true minimum.</li>
-          <li>Systems rarely control memory, CPU time or I/O that precisely; the practical method is to remove what is clearly unnecessary.</li>
+          <li>Systems rarely control memory, CPU time or I/O that precisely; in practice, remove whatever is clearly unnecessary.</li>
         </ul></div>
       </div>
-      <p class="fine">Both lists from Wikipedia.<a class="src" href="#s16">[16]</a> Related ideas it lists include <b>need to know</b>, <b>privilege separation</b>, <b>role-based access control</b>, <b>capability-based security</b> and the <b>confused deputy</b> problem.</p>
+      <p class="fine">Related ideas include <b>need to know</b>, <b>privilege separation</b>, <b>role-based access control</b>, <b>capability-based security</b> and the <b>confused deputy</b> problem.<a class="src" href="#s25">[25]</a></p>
+      <div class="callout tip"><span class="label">In short</span><p>Give every account, process and person only what its job needs, and only while it needs it. That completes the four habits; the last section looks at what they leave uncovered.</p></div>
     </section>
 
-    <!-- ===================== 16.5 ===================== -->
+    <!-- ===================== 16.6 ===================== -->
     <section id="beyond">
-      <h2><span class="num">16.5</span>Beyond the basics</h2>
+      <h2><span class="num">16.6</span>Beyond the four habits</h2>
+      <p>The four habits are a baseline, not a complete defence. This section looks at what goes wrong in practice, which bugs are reported most often, and how checklists and the OWASP Top Ten turn the habits into a review.</p>
 
-      <h3 id="wrong">What can go wrong</h3>
-      <p>The guide’s overview chapter tours how real systems fail. Its theme is that most exploits begin as <b>human errors</b> that a malicious hacker finds and uses.<a class="src" href="#s5">[5]</a> Beyond the café and database scenarios above, it lists:</p>
-      <div class="terms wide">
-        <div><b>Open databases</b><span>Databases left on the internet with no or weak passwords. <b>Shodan</b>, a search engine for open ports, finds MongoDB and MySQL instances and even their sizes.</span></div>
-        <div><b>Leaked API keys</b><span>Third-party keys pushed to public GitHub repositories can be used to read data or even wipe cloud deployments.</span></div>
-        <div><b>Weak second factors</b><span><b>2FA</b> by SMS can be beaten with fake cell towers (“Stingray”), the SS7 signalling flaw, or a SIM swap talked out of a telecom provider.</span></div>
-        <div><b>Remote code execution</b><span>Running arbitrary code on a target device, the most serious class; such fixes appear in many OS security updates.</span></div>
-        <div><b>Social engineering</b><span>Look-alike domains and spoofed email. Missing <b>SPF</b>, <b>DKIM</b> and <b>DMARC</b> records let attackers send mail that appears to come from your domain.</span></div>
-        <div><b>Malware and botnets</b><span>Remotely controlled programs on many compromised machines, used together to attack other systems.</span></div>
-        <div><b>DoS and DDoS</b><span>Traffic far beyond what a system can handle, from one source or, distributed, from a botnet. <b>Mirai</b> built its botnet from IoT devices with default passwords.</span></div>
-        <div><b>Parser bugs</b><span>The LangSec view: improper input handling is the root of almost all security issues. Hand-coded parsers make it worse.</span></div>
-        <div><b>Usability</b><span>Security that is cumbersome lowers adoption and so protects nobody; measures also need explaining to users.</span></div>
+      <h3 id="wrong">What goes wrong in practice</h3>
+      <p>Most exploits begin as <b>human errors</b> that an attacker finds and uses.<a class="src" href="#s2">[2]</a> Apart from the snooping and database leaks covered above, common failures include the following, each tagged with the area it belongs to:<a class="src" href="#s2">[2]</a></p>
+      <div class="terms wide tagged">
+        <div><b>Open databases <i class="tag">Configuration</i></b><span>Databases left on the internet with no or weak passwords. <b>Shodan</b>, a search engine for open ports, finds MongoDB and MySQL instances and even their sizes.</span></div>
+        <div><b>Leaked API keys <i class="tag">Secrets</i></b><span>Third-party keys pushed to public GitHub repositories can be used to read data or even wipe cloud deployments.</span></div>
+        <div><b>Weak second factors <i class="tag">Authentication</i></b><span><b>2FA</b> by SMS can be beaten with fake cell towers (“Stingray”), the SS7 signalling flaw, or a SIM swap talked out of a telecom provider.</span></div>
+        <div><b>Remote code execution <i class="tag">Code</i></b><span>Running arbitrary code on a target device, the most serious class; such fixes appear in many OS security updates.</span></div>
+        <div><b>Social engineering <i class="tag">Email &amp; DNS</i></b><span>Look-alike domains and spoofed email. Missing <b>SPF</b>, <b>DKIM</b> and <b>DMARC</b> records let attackers send mail that appears to come from your domain.</span></div>
+        <div><b>Malware and botnets <i class="tag">Devices</i></b><span>Remotely controlled programs on many compromised machines, used together to attack other systems.</span></div>
+        <div><b>DoS and DDoS <i class="tag">Availability</i></b><span>Traffic far beyond what a system can handle, from one source or, distributed, from a botnet. <b>Mirai</b> built its botnet from IoT devices with default passwords.</span></div>
+        <div><b>Parser bugs <i class="tag">Input · 16.3–16.4</i></b><span>Hand-coded parsers repeat old mistakes: a 2013 nginx bug in parsing HTTP headers had been found and fixed in Apache 11 years earlier.</span></div>
+        <div><b>Usability <i class="tag">Design</i></b><span>Security that is cumbersome lowers adoption and so protects nobody; measures also need explaining to users.</span></div>
       </div>
-      <p>The guide closes with two warnings: probing a system you don’t own can be a crime even with good intentions, so use public <b>bug bounty</b> programs; and avoid designing your own cryptography or <b>security by obscurity</b>.<a class="src" href="#s5">[5]</a></p>
-      <div class="callout warn"><span class="label">Fact check · 2016 details</span><p>Three claims in the chapter need care. It says the October 2016 attack on DNS provider <b>Dyn</b> brought down almost half of US internet at 1.2 Tbps; Wikipedia describes outages across Europe and North America, especially the eastern US, attributes it to Mirai, and gives no confirmed size.<a class="src" href="#s25">[25]</a> It says NIST deprecated SMS for 2FA in August 2016; that was a July 2016 draft, and NIST’s current guidance labels phone and SMS one-time passwords <b>restricted</b>: allowed only with a risk assessment and a non-restricted alternative.<a class="src" href="#s26">[26]</a> It says the Samy author got no computer access for three years; Wikipedia records three years’ probation with one monitored computer.<a class="src" href="#s22">[22]</a></p></div>
+      <p>Two final warnings apply to anyone curious about attacks: probing a system you don’t own can be a crime even with good intentions, so use public <b>bug bounty</b> programs; and avoid designing your own cryptography or relying on <b>security by obscurity</b>.<a class="src" href="#s2">[2]</a></p>
+      <div class="callout warn"><span class="label">Fact check · 2016 details</span><p>Three claims about these incidents need care.<a class="src" href="#s2">[2]</a> The October 2016 attack on DNS provider <b>Dyn</b> is said to have brought down almost half of US internet at 1.2 Tbps; records describe outages across Europe and North America, especially the eastern US, attributed to Mirai, with no confirmed size.<a class="src" href="#s26">[26]</a> NIST is said to have deprecated SMS for 2FA in August 2016; that was a July 2016 draft, and current guidance labels phone and SMS one-time passwords <b>restricted</b>, allowed only with a risk assessment and a non-restricted alternative.<a class="src" href="#s27">[27]</a> And the Samy worm’s author received three years’ probation with one monitored computer, not a ban on computers.<a class="src" href="#s20">[20]</a></p></div>
 
       <h3 id="stats">Which bugs get reported</h3>
-      <p>The guide analysed 12,618 publicly disclosed HackerOne reports.<a class="src" href="#s7">[7]</a> Grouped by the kind of mistake, <b>user input sanitization</b> leads (Table 16.7), which backs the primer’s second and third basics. Figure 16.9 shows the most frequent individual types.</p>
+      <p>An analysis of 12,618 publicly disclosed HackerOne reports puts numbers on these risks.<a class="src" href="#s16">[16]</a> Grouped by type of mistake, input sanitization leads (Table 16.8), the subject of Sections 16.3 and 16.4. By individual type (Figure 16.9), XSS ranks second, information disclosure third, broken authentication fifth and SQL injection sixth.</p>
       <div class="tablewrap">
         <table style="min-width:0">
-          <caption class="tcap"><b>Table 16.7</b> HackerOne reports by type of mistake, from the guide.<a class="src" href="#s7">[7]</a></caption>
+          <caption class="tcap"><b>Table 16.8</b> HackerOne reports by type of mistake.<a class="src" href="#s16">[16]</a></caption>
           <thead><tr><th>Type of mistake</th><th style="text-align:right">Reports</th><th style="text-align:right">Share</th></tr></thead>
           <tbody class="num-r">
             <tr><td>User input sanitization</td><td>4,267</td><td>33.8%</td></tr>
@@ -1240,11 +1280,11 @@ ResultSet results = pstmt.executeQuery();</code></pre>
       <figure>
         <div class="hb-chart" id="hbChart"></div>
         <details class="tview"><summary>Show as table</summary><div class="tablewrap"><table style="min-width:0" id="hbTable"><thead><tr><th>Type</th><th style="text-align:right">Reports</th><th style="text-align:right">Share</th></tr></thead><tbody class="num-r"></tbody></table></div></details>
-        <figcaption><b>Figure 16.9</b> The ten most frequent HackerOne report types, of 22 in the guide’s table; the other twelve are combined.<a class="src" href="#s7">[7]</a> Hover or tap a bar for its count. The guide sums up the top three as “1 out of 3 issues”; its own numbers add to 49.8%, closer to one in two.</figcaption>
+        <figcaption><b>Figure 16.9</b> The ten most frequent HackerOne report types, out of 22; the other twelve are combined.<a class="src" href="#s16">[16]</a> Hover or tap a bar for its count. The source sums up the top three as “1 out of 3 issues”, but its own numbers add to 49.8%, closer to one in two.</figcaption>
       </figure>
 
-      <h3 id="checklists">Two checklists</h3>
-      <p>The primer’s first two links are checklists. <b>Shieldfy’s API Security Checklist</b> covers countermeasures for designing, testing and releasing an API.<a class="src" href="#s2">[2]</a> The <b>FallibleInc</b> guide aims at two kinds of developer, those who can’t yet tell MD5 from bcrypt and those who know but forget, and offers its checklist for the second kind.<a class="src" href="#s3">[3]</a> Figure 16.10 condenses both into checklists you can tick while reviewing a design; the items are paraphrased, so open the originals for full wording.</p>
+      <h3 id="checklists">From habits to a checklist</h3>
+      <p>Checklists turn the habits, and the failures above, into items to review. One covers designing, testing and releasing an API;<a class="src" href="#s6">[6]</a> the other is for developers who know the rules but forget them.<a class="src" href="#s14">[14]</a><a class="src" href="#s9">[9]</a> Figure 16.10 condenses both into lists you can tick while reviewing a design.</p>
       <figure>
         <div class="ck">
           <div class="sim-ctrls">
@@ -1255,20 +1295,20 @@ ResultSet results = pstmt.executeQuery();</code></pre>
           <div class="ck-meter"><i id="ckBar"></i></div>
           <div id="ckBody"></div>
         </div>
-        <figcaption><b>Figure 16.10</b> Interactive. Items paraphrased from Shieldfy’s API Security Checklist (MIT licence)<a class="src" href="#s2">[2]</a> and the FallibleInc Security Checklist.<a class="src" href="#s4">[4]</a> Items marked <span class="ck-flag">dated</span> are covered by a Fact check box above. Ticks are saved in this browser only.</figcaption>
+        <figcaption><b>Figure 16.10</b> Interactive. API checklist (MIT licence)<a class="src" href="#s6">[6]</a> and developer checklist,<a class="src" href="#s9">[9]</a> paraphrased; open the originals for full wording. Items marked <span class="ck-flag">dated</span> are covered by a Fact check box above. Ticks are saved in this browser only.</figcaption>
       </figure>
-      <p>Several items connect to earlier units. The API checklist’s advice to push heavy work to <b>workers and queues</b> is Unit 14’s asynchronism; its <b>API gateway</b> for caching and rate limiting echoes Units 10 and 13; and throttling against brute force and DDoS is the same <b>rate limiting</b> both checklists ask for on login and OTP endpoints.<a class="src" href="#s2">[2]</a><a class="src" href="#s4">[4]</a></p>
+      <p>Several items connect to earlier units: pushing heavy work to <b>workers and queues</b> (Unit 14), an <b>API gateway</b> for caching and rate limiting (Units 10 and 13), and <b>throttling</b> login and OTP endpoints against brute force and DDoS.<a class="src" href="#s6">[6]</a><a class="src" href="#s9">[9]</a></p>
 
       <h3 id="owasp">The OWASP Top Ten</h3>
-      <p>The <b>OWASP Top Ten</b> is a standard awareness document representing broad consensus about the most critical web application security risks. The primer links OWASP’s “Top Ten Cheat Sheet”; its successor maps each 2021 category to the OWASP cheat sheets that address it.<a class="src" href="#s8">[8]</a> Table 16.8 lists the categories, how they changed from 2017, and a few of the mapped cheat sheets.</p>
+      <p>The <b>OWASP Top Ten</b> is a standard awareness document that represents a broad consensus on the most critical web application security risks. Each category of the 2021 edition maps to the cheat sheets that address it.<a class="src" href="#s11">[11]</a> Four of the ten tie directly to this unit’s habits and are shown in bold in Table 16.9.</p>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 16.8</b> OWASP Top Ten 2021, with changes from 2017<a class="src" href="#s9">[9]</a> and selected cheat sheets from the mapping.<a class="src" href="#s8">[8]</a> Bold rows tie to this unit’s four basics.</caption>
+          <caption class="tcap"><b>Table 16.9</b> OWASP Top Ten 2021, with changes from 2017<a class="src" href="#s15">[15]</a> and selected cheat sheets.<a class="src" href="#s11">[11]</a></caption>
           <thead><tr><th>2021</th><th>Category</th><th>Change from 2017</th><th>Cheat sheets include</th></tr></thead>
           <tbody>
             <tr class="hot"><td class="mono">A01</td><td>Broken Access Control</td><td>Up from 5th; found in 3.81% of tested apps on average, the most occurrences</td><td>Authorization, Insecure Direct Object Reference, CSRF</td></tr>
             <tr class="hot"><td class="mono">A02</td><td>Cryptographic Failures</td><td>Up from 3rd; renamed from Sensitive Data Exposure to name the cause</td><td>Cryptographic Storage, TLS, HSTS, Pinning</td></tr>
-            <tr class="hot"><td class="mono">A03</td><td>Injection</td><td>Down from 1st; now includes XSS; tested in 94% of apps</td><td>SQL Injection Prevention, Query Parameterization, XSS Prevention, CSP</td></tr>
+            <tr class="hot"><td class="mono">A03</td><td>Injection</td><td>Down from 1st; now includes XSS; 94% of apps tested</td><td>SQL Injection Prevention, Query Parameterization, XSS Prevention, CSP</td></tr>
             <tr><td class="mono">A04</td><td>Insecure Design</td><td>New: design flaws that no implementation can fix</td><td>Threat Modeling, Abuse Case, Attack Surface Analysis</td></tr>
             <tr><td class="mono">A05</td><td>Security Misconfiguration</td><td>Up from 6th; absorbs XML External Entities</td><td>XXE Prevention, Docker Security, Infrastructure as Code</td></tr>
             <tr><td class="mono">A06</td><td>Vulnerable and Outdated Components</td><td>Up from 9th; 2nd in the community survey</td><td>Vulnerable Dependency Management, npm Security</td></tr>
@@ -1279,12 +1319,13 @@ ResultSet results = pstmt.executeQuery();</code></pre>
           </tbody>
         </table>
       </div>
-      <div class="callout tip"><span class="label">Update · OWASP Top 10:2025</span><p>OWASP has since published its eighth edition, the Top 10:2025. Broken Access Control stays first and absorbs SSRF; Security Misconfiguration rises to second; <b>Software Supply Chain Failures</b> is new at third, expanding the outdated-components category; Cryptographic Failures drops to fourth and Injection to fifth; and <b>Mishandling of Exceptional Conditions</b> is new at tenth.<a class="src" href="#s10">[10]</a> The cheat-sheet mapping the primer’s link leads to still follows the 2021 list.<a class="src" href="#s8">[8]</a></p></div>
+      <div class="callout tip"><span class="label">Update · OWASP Top 10:2025</span><p>OWASP has since published its eighth edition, the Top 10:2025. Broken Access Control stays first and absorbs SSRF; Security Misconfiguration rises to second; <b>Software Supply Chain Failures</b> is new at third, expanding the outdated-components category; Cryptographic Failures drops to fourth and Injection to fifth; and <b>Mishandling of Exceptional Conditions</b> is new at tenth.<a class="src" href="#s28">[28]</a> The cheat-sheet mapping still follows the 2021 list.<a class="src" href="#s11">[11]</a></p></div>
+      <div class="callout tip"><span class="label">In short</span><p>Encrypt data wherever it is, keep input from becoming code, and limit what any account can reach. Checklists and the Top Ten are how to check a design for everything else.</p></div>
     </section>
 
-    <!-- ===================== 16.6 ===================== -->
+    <!-- ===================== 16.7 ===================== -->
     <section id="resources">
-      <h2><span class="num">16.6</span>Resources</h2>
+      <h2><span class="num">16.7</span>Resources</h2>
       <div class="res">
         <a href="https://github.com/donnemartin/system-design-primer#security"><b>Primer: Security</b><span>The source section for this unit</span></a>
         <a href="https://github.com/shieldfy/API-Security-Checklist"><b>API Security Checklist</b><span>Shieldfy; countermeasures for designing, testing and releasing APIs</span></a>
@@ -1294,53 +1335,53 @@ ResultSet results = pstmt.executeQuery();</code></pre>
         <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"><b>XSS Prevention Cheat Sheet</b><span>OWASP; output encoding by context, safe sinks</span></a>
         <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"><b>SQL Injection Prevention Cheat Sheet</b><span>OWASP; the four defences with code in many languages</span></a>
         <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"><b>Password Storage Cheat Sheet</b><span>OWASP; Argon2id, scrypt, bcrypt, PBKDF2 settings</span></a>
-        <a href="https://ssl-config.mozilla.org/"><b>Mozilla SSL Configuration Generator</b><span>Current TLS settings per server; linked from the guide’s HTTPS chapter</span></a>
+        <a href="https://ssl-config.mozilla.org/"><b>Mozilla SSL Configuration Generator</b><span>Current TLS settings for each server</span></a>
         <a href="https://letsencrypt.org/"><b>Let’s Encrypt</b><span>Free, automated certificates</span></a>
         <a href="https://hstspreload.org/"><b>HSTS Preload List</b><span>Ship your domain as HTTPS-only in browsers</span></a>
         <a href="https://github.com/donnemartin/system-design-primer#appendix"><b>Next: Appendix</b><span>Unit 17</span></a>
       </div>
     </section>
 
-    <!-- ===================== 16.7 ===================== -->
+    <!-- ===================== 16.8 ===================== -->
     <section id="sources">
-      <h2><span class="num">16.7</span>Sources</h2>
+      <h2><span class="num">16.8</span>Sources</h2>
       <ol class="sources">
-        <li id="s1">D. Martin et al., <a href="https://github.com/donnemartin/system-design-primer#security">The System Design Primer: Security</a>, GitHub (CC BY 4.0).</li>
-        <li id="s2">Shieldfy, <a href="https://github.com/shieldfy/API-Security-Checklist">API Security Checklist</a>, GitHub (MIT licence). Includes its “Advanced” section.</li>
-        <li id="s3">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers">A practical security guide for web developers</a>, GitHub (README and contents). A work in progress; only the chapters in [4]–[7] are written.</li>
-        <li id="s4">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/security-checklist.md">The Security Checklist</a>.</li>
-        <li id="s5">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/what-can-go-wrong.md">What can go wrong?</a></li>
-        <li id="s6">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/https.md">Securely transporting stuff: HTTPS explained</a>. Figure 16.2 redrawn and Figure 16.3 based on it.</li>
-        <li id="s7">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/vulnerabilities-stats.md">Hackerone publicly disclosed bugs stats</a>. Source of Table 16.7 and Figure 16.9.</li>
-        <li id="s8">OWASP, <a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">OWASP Top Ten 2021: Related Cheat Sheets</a>, OWASP Cheat Sheet Series. The primer’s owasp.org wiki link no longer loads; this is its successor in the Cheat Sheet Series.</li>
-        <li id="s9">OWASP, <a href="https://owasp.org/Top10/2021/A00_2021_Introduction/">OWASP Top 10:2021 Introduction</a>, “What’s changed”. Linked from [8].</li>
-        <li id="s10">OWASP, <a href="https://owasp.org/Top10/2025/0x00_2025-Introduction/">OWASP Top 10:2025 Introduction</a>. The current edition, where owasp.org/Top10 now redirects.</li>
-        <li id="s11">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage Cheat Sheet</a>. Mapped to A07 in [8].</li>
-        <li id="s12">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">Cross Site Scripting Prevention Cheat Sheet</a>. Mapped to A03 in [8]. Table 16.3 summarized from it.</li>
-        <li id="s13">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention Cheat Sheet</a>. Mapped to A03 in [8]. Java listing from it.</li>
-        <li id="s14">Wikipedia, <a href="https://en.wikipedia.org/wiki/Cross-site_scripting">Cross-site scripting</a>. Table 16.2 and Figure 16.5 based on it.</li>
-        <li id="s15">Wikipedia, <a href="https://en.wikipedia.org/wiki/SQL_injection">SQL injection</a>. Tables 16.4 and 16.5 and Figure 16.7’s samples from it.</li>
-        <li id="s16">Wikipedia, <a href="https://en.wikipedia.org/wiki/Principle_of_least_privilege">Principle of least privilege</a>. Figure 16.8 drawn from it.</li>
-        <li id="s17">Wikipedia, <a href="https://en.wikipedia.org/wiki/Transport_Layer_Security">Transport Layer Security</a>. Outside source, used to check the guide’s handshake and attack descriptions.</li>
-        <li id="s18">K. Moriarty, S. Farrell, <a href="https://datatracker.ietf.org/doc/rfc8996/">RFC 8996: Deprecating TLS 1.0 and TLS 1.1</a>, IETF, March 2021. Outside source.</li>
-        <li id="s19">D. Adrian et al., <a href="https://weakdh.org/">Weak Diffie-Hellman and the Logjam Attack</a>, 2015. Outside source, behind the guide’s 18% figure.</li>
-        <li id="s20">Wikipedia, <a href="https://en.wikipedia.org/wiki/HTTP_Public_Key_Pinning">HTTP Public Key Pinning</a>. Outside source; the developer checklist links it.</li>
-        <li id="s21">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection">X-XSS-Protection</a>, MDN Web Docs. Outside source.</li>
-        <li id="s22">Wikipedia, <a href="https://en.wikipedia.org/wiki/Samy_(computer_worm)">Samy (computer worm)</a>. Outside source, used to check the guide’s account.</li>
+        <li id="s1">D. Martin et al., <a href="https://github.com/donnemartin/system-design-primer#security">The System Design Primer: Security</a>, GitHub (CC BY 4.0). Source of the four habits.</li>
+        <li id="s2">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/what-can-go-wrong.md">What can go wrong?</a></li>
+        <li id="s3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Cross-site_scripting">Cross-site scripting</a>. Table 16.3 and Figure 16.5 based on it.</li>
+        <li id="s4">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/https.md">Securely transporting stuff: HTTPS explained</a>. Figure 16.2 redrawn and Figure 16.3 based on it.</li>
+        <li id="s5">Wikipedia, <a href="https://en.wikipedia.org/wiki/Transport_Layer_Security">Transport Layer Security</a>. Outside source, used to check the handshake and attack descriptions.</li>
+        <li id="s6">Shieldfy, <a href="https://github.com/shieldfy/API-Security-Checklist">API Security Checklist</a>, GitHub (MIT licence). Includes its “Advanced” section.</li>
+        <li id="s7">K. Moriarty, S. Farrell, <a href="https://datatracker.ietf.org/doc/rfc8996/">RFC 8996: Deprecating TLS 1.0 and TLS 1.1</a>, IETF, March 2021. Outside source.</li>
+        <li id="s8">D. Adrian et al., <a href="https://weakdh.org/">Weak Diffie-Hellman and the Logjam Attack</a>, 2015. Outside source, behind the 18% figure.</li>
+        <li id="s9">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/security-checklist.md">The Security Checklist</a>.</li>
+        <li id="s10">Wikipedia, <a href="https://en.wikipedia.org/wiki/HTTP_Public_Key_Pinning">HTTP Public Key Pinning</a>. Outside source.</li>
+        <li id="s11">OWASP, <a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">OWASP Top Ten 2021: Related Cheat Sheets</a>, OWASP Cheat Sheet Series. The successor of the source section’s owasp.org wiki link, which no longer loads.</li>
+        <li id="s12">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage Cheat Sheet</a>. Mapped to A07.</li>
+        <li id="s13">Wikipedia, <a href="https://en.wikipedia.org/wiki/Rainbow_table">Rainbow table</a>. Outside source.</li>
+        <li id="s14">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers">A practical security guide for web developers</a>, GitHub (README and contents). A work in progress; only a few chapters are written, each cited separately here.</li>
+        <li id="s15">OWASP, <a href="https://owasp.org/Top10/2021/A00_2021_Introduction/">OWASP Top 10:2021 Introduction</a>, “What’s changed”. Source of Table 16.9’s changes.</li>
+        <li id="s16">FallibleInc, <a href="https://github.com/FallibleInc/security-guide-for-developers/blob/master/vulnerabilities-stats.md">Hackerone publicly disclosed bugs stats</a>. Source of Table 16.8 and Figure 16.9.</li>
+        <li id="s17">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">Cross Site Scripting Prevention Cheat Sheet</a>. Mapped to A03. Table 16.4 summarized from it.</li>
+        <li id="s18">OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention Cheat Sheet</a>. Mapped to A03. Java listing in 16.4 from it.</li>
+        <li id="s19">Wikipedia, <a href="https://en.wikipedia.org/wiki/SQL_injection">SQL injection</a>. Tables 16.5 and 16.6 and Figure 16.7’s samples from it.</li>
+        <li id="s20">Wikipedia, <a href="https://en.wikipedia.org/wiki/Samy_(computer_worm)">Samy (computer worm)</a>. Outside source.</li>
+        <li id="s21">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML">Element: innerHTML property</a>, MDN Web Docs, “Security considerations”. Outside source.</li>
+        <li id="s22">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection">X-XSS-Protection</a>, MDN Web Docs. Outside source.</li>
         <li id="s23">Wikipedia, <a href="https://en.wikipedia.org/wiki/LulzSec">LulzSec</a>. Outside source.</li>
         <li id="s24">Wikipedia, <a href="https://en.wikipedia.org/wiki/2014_Sony_Pictures_hack">2014 Sony Pictures hack</a>. Outside source.</li>
-        <li id="s25">Wikipedia, <a href="https://en.wikipedia.org/wiki/2016_Dyn_cyberattack">2016 Dyn cyberattack</a>. Outside source.</li>
-        <li id="s26">NIST, <a href="https://pages.nist.gov/800-63-FAQ/">NIST Special Publication 800-63 Digital Identity Guidelines: FAQ</a>, Q-B01. Outside source.</li>
-        <li id="s27">Wikipedia, <a href="https://en.wikipedia.org/wiki/Rainbow_table">Rainbow table</a>. Outside source, used to sharpen the guide’s definition.</li>
-        <li id="s28">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML">Element: innerHTML property</a>, MDN Web Docs, “Security considerations”. Outside source.</li>
+        <li id="s25">Wikipedia, <a href="https://en.wikipedia.org/wiki/Principle_of_least_privilege">Principle of least privilege</a>. Figure 16.8 drawn from it.</li>
+        <li id="s26">Wikipedia, <a href="https://en.wikipedia.org/wiki/2016_Dyn_cyberattack">2016 Dyn cyberattack</a>. Outside source.</li>
+        <li id="s27">NIST, <a href="https://pages.nist.gov/800-63-FAQ/">NIST Special Publication 800-63 Digital Identity Guidelines: FAQ</a>, Q-B01. Outside source.</li>
+        <li id="s28">OWASP, <a href="https://owasp.org/Top10/2025/0x00_2025-Introduction/">OWASP Top 10:2025 Introduction</a>. The current edition, where owasp.org/Top10 now redirects.</li>
       </ol>
-      <div class="callout warn"><span class="label">Not yet read</span><p>The primer’s OWASP link (<i>OWASP Top Ten Cheat Sheet</i> on the old owasp.org wiki) no longer loads, and the Internet Archive copy is blocked for this guide’s tools. The 2016–2017 page probably mapped an older Top Ten edition. This page uses its current successor [8] instead.</p></div>
+      <div class="callout warn"><span class="label">Not yet read</span><p>The source section’s OWASP link (<i>OWASP Top Ten Cheat Sheet</i> on the old owasp.org wiki) no longer loads, and its archived copy is blocked for this page’s tools. The 2016–2017 page probably mapped an older Top Ten edition, so its current successor is used instead.</p></div>
     </section>
   </main>
 </div>
 <aside class="note" id="notePanel" role="dialog" aria-labelledby="noteTitle" hidden>
   <div class="note-head"><strong id="noteTitle">Key terms · Unit 16</strong><button id="noteClose" aria-label="Close key terms">×</button></div>
-  <h5>Encryption</h5>
+  <h5>Data in transit</h5>
   <dl>
     <dt>In transit · at rest</dt><dd>While moving over the network · while stored.</dd>
     <dt>ARP poisoning</dt><dd>Tricks a switch into sending your packets to an attacker.</dd>
@@ -1356,14 +1397,19 @@ ResultSet results = pstmt.executeQuery();</code></pre>
     <dt>HSTS · SSL stripping</dt><dd>Forces HTTPS · silent downgrade to HTTP.</dd>
     <dt>Heartbleed · BEAST · POODLE · DROWN · Logjam</dt><dd>Attacks fixed by patching, ciphers, protocols, DH parameters.</dd>
     <dt>Certificate · public key pinning</dt><dd>App trusts only a known certificate · known key.</dd>
+  </dl>
+  <h5>Data at rest</h5>
+  <dl>
     <dt>Hash</dt><dd>One-way digest; compared, never reversed.</dd>
     <dt>Salt</dt><dd>Random per-user value hashed with the password.</dd>
     <dt>Rainbow table</dt><dd>Precomputed hashes for cracking; salts defeat it.</dd>
     <dt>Collision</dt><dd>Two inputs, one hash; broke MD5.</dd>
-    <dt>bcrypt · Argon2id</dt><dd>Slow password hashes; OWASP now prefers Argon2id.</dd>
+    <dt>bcrypt · Argon2id</dt><dd>Slow password hashes; Argon2id now preferred.</dd>
+    <dt>Encryption</dt><dd>Two-way; for data the app must read back.</dd>
   </dl>
-  <h5>XSS</h5>
+  <h5>Input as code: XSS</h5>
   <dl>
+    <dt>Injection</dt><dd>Input that an interpreter runs as code.</dd>
     <dt>XSS</dt><dd>Injected script runs in other users’ browsers.</dd>
     <dt>Same-origin policy</dt><dd>Pages share rights only with the same scheme, host, port.</dd>
     <dt>Reflected · stored · DOM-based</dt><dd>Echoed at once · saved and served · written by page JS.</dd>
@@ -1374,7 +1420,7 @@ ResultSet results = pstmt.executeQuery();</code></pre>
     <dt>CSP</dt><dd>Header allow-listing where content may load from.</dd>
     <dt>Trusted Types</dt><dd>DOM sinks accept only vetted values.</dd>
   </dl>
-  <h5>SQL injection</h5>
+  <h5>Input as code: SQL injection</h5>
   <dl>
     <dt>SQL injection</dt><dd>Input that escapes its data context and runs as SQL.</dd>
     <dt>Parameterized query</dt><dd>SQL with placeholders; values sent separately.</dd>
@@ -1390,7 +1436,7 @@ ResultSet results = pstmt.executeQuery();</code></pre>
     <dt><code>setuid()</code></dt><dd>Unix call used to drop super-user rights.</dd>
     <dt>Need to know · RBAC</dt><dd>Info only if required · rights by role.</dd>
   </dl>
-  <h5>Beyond the basics</h5>
+  <h5>Beyond the four habits</h5>
   <dl>
     <dt>2FA · OTP</dt><dd>Second login factor · one-time password.</dd>
     <dt>SIM swap</dt><dd>Attacker gets your number moved to their SIM.</dd>
@@ -1412,7 +1458,6 @@ ResultSet results = pstmt.executeQuery();</code></pre>
 <button class="fab hide" id="toTop" aria-label="Return to top" title="Return to top">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
-
 <script>
 (function(){
   const links = Array.from(document.querySelectorAll('.toc a'));
@@ -1509,7 +1554,7 @@ ResultSet results = pstmt.executeQuery();</code></pre>
     arrowDefs(svg, 'hsm');
     const BX = 120, SX = 560;
     const g = el('g', {}, svg);
-    function box(x, label){ el('rect', {x:x-62, y:8, width:124, height:30, rx:6, class:'s-box'}, g); el('text', {x, y:28, 'text-anchor':'middle', class:'s-tb'}, g, label); el('line', {x1:x, y1:38, x2:x, y2:222, class:'hs-life'}, g); }
+    function box(x, label){ el('rect', {x:x-62, y:8, width:124, height:30, rx:6, class:'s-box'}, g); el('text', {x, y:28, 'text-anchor':'middle', class:'s-tb'}, g, label); el('line', {x1:x, y1:38, x2:x, y2:236, class:'hs-life'}, g); }
     box(BX, 'Browser'); box(SX, 'Server');
     el('text', {x:340, y:28, 'text-anchor':'middle', class:'s-ts'}, g, 'the network');
     const items = [];
@@ -1535,27 +1580,27 @@ ResultSet results = pstmt.executeQuery();</code></pre>
     act(5, BX, 196, 'derive master secret', 'start');
     act(5, SX, 196, 'derive master secret', 'end');
     const data = add(6, el('g', {class:'hs-m'}, g));
-    el('path', {d:'M'+(BX+4)+' 214 H'+(SX-4), class:'hs-arrow d', 'marker-start':'url(#hsma)', 'marker-end':'url(#hsma)'}, data);
-    el('rect', {x:262, y:204, width:156, height:20, rx:5, class:'hs-cipher'}, data);
-    el('text', {x:340, y:218, 'text-anchor':'middle', class:'hs-mono'}, data, '9f·x~@!·c3·*#');
+    el('path', {d:'M'+(BX+4)+' 226 H'+(SX-4), class:'hs-arrow d', 'marker-start':'url(#hsma)', 'marker-end':'url(#hsma)'}, data);
+    el('rect', {x:262, y:216, width:156, height:20, rx:5, class:'hs-cipher'}, data);
+    el('text', {x:340, y:230, 'text-anchor':'middle', class:'hs-mono'}, data, '9f·x~@!·c3·*#');
     // keys held
     const kg = el('g', {}, svg);
-    el('text', {x:20, y:248, class:'hs-kh'}, kg, 'Browser holds');
-    el('text', {x:360, y:248, class:'hs-kh'}, kg, 'Server holds');
+    el('text', {x:20, y:262, class:'hs-kh'}, kg, 'Browser holds');
+    el('text', {x:360, y:262, class:'hs-kh'}, kg, 'Server holds');
     const keys = [
-      {x:20, y:266, label:'server public key', from:1},
-      {x:20, y:286, label:'pre-master secret', from:3},
-      {x:20, y:306, label:'master secret (symmetric)', from:5},
-      {x:360, y:266, label:'public key + private key', from:0},
-      {x:360, y:286, label:'pre-master secret', from:4},
-      {x:360, y:306, label:'master secret (symmetric)', from:5}
+      {x:20, y:280, label:'server public key', from:1},
+      {x:20, y:300, label:'pre-master secret', from:3},
+      {x:20, y:320, label:'master secret (symmetric)', from:5},
+      {x:360, y:280, label:'public key + private key', from:0},
+      {x:360, y:300, label:'pre-master secret', from:4},
+      {x:360, y:320, label:'master secret (symmetric)', from:5}
     ].map(k => {
       const grp = el('g', {class:'hs-key'}, kg);
       el('circle', {cx:k.x+6, cy:k.y-4, r:5}, grp);
       el('text', {x:k.x+18, y:k.y, class:'hs-ktxt'}, grp, k.label);
       grp.dataset.from = k.from; return grp;
     });
-    svg.setAttribute('viewBox', '0 0 680 318');
+    svg.setAttribute('viewBox', '0 0 680 332');
     const steps = [
       ['Before the handshake', 'The browser has asked for an https:// page. The two sides share no secret yet, so anything sent now could be read on the network. Only the server holds its key pair.'],
       ['1 · Server sends its certificate', 'The server sends its public key with its domain name, embedded in a certificate signed by a certificate authority.'],
