@@ -390,6 +390,11 @@ td.yes{color:var(--good)} td.no{color:var(--bad)}
 #dsMode button{transition:none}
 #dsMode button:hover:not(:disabled){background:var(--bg)}
 #dsMode button[aria-pressed="true"],#dsMode button[aria-pressed="true"]:hover:not(:disabled){background:var(--accent);color:var(--surface)}
+/* key-terms panel: keep the scrollbar inside the rounded corners */
+.note::-webkit-scrollbar{width:10px}
+.note::-webkit-scrollbar-track{background:transparent;margin-block:12px}
+.note::-webkit-scrollbar-thumb{background:var(--warm);border-radius:999px;border:3px solid transparent;background-clip:padding-box;opacity:.7}
+.note::-webkit-scrollbar-corner{background:transparent}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>

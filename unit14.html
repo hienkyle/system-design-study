@@ -513,6 +513,11 @@ figure > pre{margin:0}
 .bo-st{font-family:var(--font);font-size:11px}
 .bo-st.bad{fill:var(--bad);font-weight:600} .bo-st.good{fill:var(--good);font-weight:600} .bo-st.dim{fill:var(--muted)}
 .bo-sep{stroke:var(--line);stroke-width:1}
+/* key-terms panel: keep the scrollbar inside the rounded corners */
+.note::-webkit-scrollbar{width:10px}
+.note::-webkit-scrollbar-track{background:transparent;margin-block:12px}
+.note::-webkit-scrollbar-thumb{background:var(--warm);border-radius:999px;border:3px solid transparent;background-clip:padding-box;opacity:.7}
+.note::-webkit-scrollbar-corner{background:transparent}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>

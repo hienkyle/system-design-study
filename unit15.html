@@ -599,6 +599,11 @@ ol.sq-list li > span:last-child{text-align:left;min-width:0}
 .nb.c{background:var(--accent)} .nb.s{background:var(--warm)} .nb.lost{background:var(--bad)}
 pre .ln{display:inline;border-radius:4px;transition:background .2s}
 pre .ln.hot{background:var(--accent-soft);outline:1px solid var(--accent)}
+/* key-terms panel: keep the scrollbar inside the rounded corners */
+.note::-webkit-scrollbar{width:10px}
+.note::-webkit-scrollbar-track{background:transparent;margin-block:12px}
+.note::-webkit-scrollbar-thumb{background:var(--warm);border-radius:999px;border:3px solid transparent;background-clip:padding-box;opacity:.7}
+.note::-webkit-scrollbar-corner{background:transparent}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>

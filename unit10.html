@@ -328,6 +328,11 @@ ol.log li{margin:3px 0}
 .roles b i.y{color:var(--good)} .roles b i.n{color:var(--muted)}
 .roles span{display:block;font-size:.8rem;color:var(--muted);text-align:left;margin-top:2px}
 figure pre{margin:12px 0 0}
+/* key-terms panel: keep the scrollbar inside the rounded corners */
+.note::-webkit-scrollbar{width:10px}
+.note::-webkit-scrollbar-track{background:transparent;margin-block:12px}
+.note::-webkit-scrollbar-thumb{background:var(--warm);border-radius:999px;border:3px solid transparent;background-clip:padding-box;opacity:.7}
+.note::-webkit-scrollbar-corner{background:transparent}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>

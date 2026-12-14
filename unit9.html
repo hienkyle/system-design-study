@@ -304,6 +304,11 @@ tr.grp td{background:var(--accent-soft);color:var(--accent);font-size:.74rem;fon
 .downtime .bar i{display:block;height:100%;width:0;background:var(--bad);transition:width .3s}
 .legend span{display:inline-flex;align-items:center}
 .legend i{vertical-align:middle;flex:none}
+/* key-terms panel: keep the scrollbar inside the rounded corners */
+.note::-webkit-scrollbar{width:10px}
+.note::-webkit-scrollbar-track{background:transparent;margin-block:12px}
+.note::-webkit-scrollbar-thumb{background:var(--warm);border-radius:999px;border:3px solid transparent;background-clip:padding-box;opacity:.7}
+.note::-webkit-scrollbar-corner{background:transparent}
 </style>
 <script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
