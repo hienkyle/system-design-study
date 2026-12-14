@@ -180,14 +180,28 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
   main{padding-top:24px}
 }
 @media (min-width: 961px){ .toc[hidden]{display:block!important} }
+/* ---------- theme toggle ---------- */
+.theme-btn{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer;padding:0}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-btn svg{width:17px;height:17px;display:block}
+.theme-btn .i-sun{display:none}
+:root[data-theme="dark"] .theme-btn .i-sun{display:block}
+:root[data-theme="dark"] .theme-btn .i-moon{display:none}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .theme-btn .i-sun{display:block}
+  :root:not([data-theme="light"]) .theme-btn .i-moon{display:none}
+}
+.rail-actions{display:flex;align-items:center;gap:8px;min-width:0}
 </style>
+<script>(function(){try{var t=localStorage.getItem('sysdes-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
 
 <div class="shell">
   <aside class="rail" aria-label="Contents">
     <div class="rail-head">
-      <a class="back" href="index.html" title="Back to all units"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>All units</a>
+      <div class="rail-actions"><a class="back" href="index.html" title="Back to all units"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>All units</a><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button></div>
       <h2>Contents</h2>
       <button class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="toc">
         <span id="tocCurrent">Contents</span>
@@ -196,30 +210,42 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
     </div>
     <nav class="toc" id="toc" hidden>
       <ol>
-        <li><a href="#problem"><span class="num">5.1</span>The problem: many copies</a>
+        <li><a href="#problem"><span class="num">5.1</span>One write, many copies</a>
           <ol>
-            <li><a href="#replication">Sync vs async replication</a></li>
+            <li><a href="#replication">When is a write “done”?</a></li>
           </ol>
         </li>
-        <li><a href="#weak"><span class="num">5.2</span>Weak consistency</a></li>
-        <li><a href="#eventual"><span class="num">5.3</span>Eventual consistency</a></li>
-        <li><a href="#strong"><span class="num">5.4</span>Strong consistency</a>
+        <li><a href="#levels"><span class="num">5.2</span>Three levels of consistency</a>
           <ol>
-            <li><a href="#transactions">Why transactions need it</a></li>
+            <li><a href="#weak">Weak: best effort</a></li>
+            <li><a href="#eventual">Eventual: later, for sure</a></li>
+            <li><a href="#strong">Strong: always</a></li>
+            <li><a href="#compare">Side by side</a></li>
           </ol>
         </li>
-        <li><a href="#compare"><span class="num">5.5</span>The three side by side</a></li>
-        <li><a href="#datacenters"><span class="num">5.6</span>Across datacenters</a>
+        <li><a href="#transactions"><span class="num">5.3</span>When one write is not enough</a></li>
+        <li><a href="#datacenters"><span class="num">5.4</span>Copies in different datacenters</a>
           <ol>
-            <li><a href="#why-dc">Why (and why not)</a></li>
-            <li><a href="#multihoming">Multihoming options</a></li>
-            <li><a href="#techniques">Techniques and trade-offs</a></li>
-            <li><a href="#conclusions">Barrett’s conclusions</a></li>
+            <li><a href="#why-dc">Why spread out, and the cost</a></li>
+            <li><a href="#multihoming">Three ways to multihome</a></li>
           </ol>
         </li>
-        <li><a href="#further"><span class="num">5.7</span>Going further</a></li>
-        <li><a href="#resources"><span class="num">5.8</span>Resources</a></li>
-        <li><a href="#sources"><span class="num">5.9</span>Sources</a></li>
+        <li><a href="#techniques"><span class="num">5.5</span>Five techniques, one trade-off</a>
+          <ol>
+            <li><a href="#async-copies">Copying after the fact</a></li>
+            <li><a href="#multi-master">Writing in many places</a></li>
+            <li><a href="#consensus">Agreeing before answering</a></li>
+            <li><a href="#tradeoffs">The trade-off table</a></li>
+          </ol>
+        </li>
+        <li><a href="#choosing"><span class="num">5.6</span>Choosing a level</a>
+          <ol>
+            <li><a href="#appengine">One system’s choice</a></li>
+            <li><a href="#per-operation">Choosing per operation</a></li>
+          </ol>
+        </li>
+        <li><a href="#resources"><span class="num">5.7</span>Resources</a></li>
+        <li><a href="#sources"><span class="num">5.8</span>Sources</a></li>
       </ol>
     </nav>
   </aside>
@@ -228,21 +254,20 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
     <header class="unit">
       <p class="eyebrow">SYSTEM DESIGN PRIMER · UNIT 5</p>
       <h1>Consistency patterns</h1>
-      <p class="lede">Unit 4 showed that a distributed system must sometimes trade consistency for availability. This unit names the levels of consistency you can choose from: weak, eventual and strong. Each answers one question: after a write, will a read see it?<a class="src" href="#s1">[1]</a></p>
-      <div class="meta"><span>Primer section · Consistency patterns</span><span>Ryan Barrett · “Transactions Across Datacenters”, Google I/O 2009 (slides + talk)</span><span>Werner Vogels · “Eventually Consistent” (2009)</span></div>
+      <p class="lede">Unit 4 showed that once data is copied across machines, a system must sometimes trade consistency for availability. This unit asks what “consistent” can mean in practice. With several copies of the same data, the question is: after a write, will a read see it? There are three common answers, weak, eventual and strong, and each one comes from how the copies are kept in sync.<a class="src" href="#s1">[1]</a> The unit follows that question from two replicas in one place to copies spread across datacenters, and ends with how to choose.</p>
     </header>
 
     <!-- ===================== 5.1 ===================== -->
     <section id="problem">
-      <h2><span class="num">5.1</span>The problem: many copies</h2>
-      <p>Once the same data is stored on several machines (<b>replicas</b>), you must decide how to <b>synchronize</b> them so that clients get a consistent view of the data.<a class="src" href="#s1">[1]</a> The primer measures every option against the definition of <b>consistency</b> from the CAP theorem (Unit 4): <i>every read receives the most recent write or an error</i>.<a class="src" href="#s1">[1]</a></p>
-      <p>The three patterns differ in how much of that promise they keep. The deciding factor is how a write travels from one replica to the others, which is the job of <b>replication</b>.</p>
+      <h2><span class="num">5.1</span>One write, many copies</h2>
+      <p>With multiple copies of the same data, there are options for how to <b>synchronize</b> them so that clients have a consistent view of the data.<a class="src" href="#s1">[1]</a> Each copy is a <b>replica</b>. The yardstick is the definition of consistency from the CAP theorem (Unit 4): <i>every read receives the most recent write or an error</i>.<a class="src" href="#s1">[1]</a><a class="src" href="#s5">[5]</a></p>
+      <p>As in Unit 4, take the smallest case: one value, <code>x</code>, kept on two replicas. A client writes <code>x = 2</code> (the old value is <code>1</code>) and another client then reads <code>x</code>. Every pattern in this unit is a different answer to what that read returns.</p>
 
-      <h3 id="replication">Synchronous vs asynchronous replication</h3>
-      <p>The primer ties eventual consistency to <b>asynchronous</b> replication and strong consistency to <b>synchronous</b> replication.<a class="src" href="#s1">[1]</a> The difference is <i>when the writer is told “done”</i>:</p>
+      <h3 id="replication">When is a write “done”?</h3>
+      <p>The answer depends on how a write reaches the other replica, which is the job of <b>replication</b>. Strong consistency comes from <b>synchronous</b> replication and eventual consistency from <b>asynchronous</b> replication.<a class="src" href="#s1">[1]</a> The difference is when the writer hears “done”:</p>
       <ul>
-        <li><b>Synchronous</b>: the write is copied to the other replicas <i>before</i> it is acknowledged. Every replica has it once the client hears “done”, so reads anywhere see it. The client waits longer.</li>
-        <li><b>Asynchronous</b>: the write is acknowledged as soon as one replica has it, and copied to the others <i>afterwards</i>. The client gets a fast answer, but other replicas lag behind for a while.</li>
+        <li><b>Synchronous</b>: the write is copied to the other replica <i>before</i> it is acknowledged. Once the client hears “done”, every replica holds <code>x = 2</code>, so a read anywhere sees it. The client waits longer.</li>
+        <li><b>Asynchronous</b>: the write is acknowledged as soon as one replica has it and is copied to the other <i>afterwards</i>. The client gets a fast answer, but the second replica still holds <code>x = 1</code> for a while.</li>
       </ul>
       <figure>
         <div class="figwrap">
@@ -282,26 +307,33 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
             <g class="anim"><circle r="5" class="s-dot2"><animateMotion dur="4s" repeatCount="indefinite" path="M380,74 L476,94 L480,100 L384,124 M480,150 L576,214"/></circle></g>
           </svg>
         </div>
-        <figcaption><b>Figure 5.1</b> When the “OK” is sent decides the consistency level. Synchronous replication (left) underlies strong consistency; asynchronous replication (right) underlies eventual consistency.<a class="src" href="#s1">[1]</a> Barrett notes master/slave replication is “usually asynchronous”, which is why it is good for throughput and latency.<a class="src" href="#s2">[2]</a> Drawing is illustrative.</figcaption>
+        <figcaption><b>Figure 5.1</b> When the “OK” is sent decides the consistency level. Synchronous replication (left) underlies strong consistency; asynchronous replication (right) underlies eventual consistency.<a class="src" href="#s1">[1]</a> Asynchronous copying is why master/slave replication is good for throughput and latency.<a class="src" href="#s2">[2]</a> Drawing is illustrative.</figcaption>
       </figure>
+      <p>Waiting costs time; not waiting leaves a stale copy behind. The three patterns below sit at different points on that trade-off.</p>
     </section>
 
     <!-- ===================== 5.2 ===================== -->
-    <section id="weak">
-      <h2><span class="num">5.2</span>Weak consistency</h2>
-      <p><b>After a write, reads may or may not see it.</b> The system takes a <b>best effort</b> approach: it tries to deliver the data but makes no promise.<a class="src" href="#s1">[1]</a> Barrett’s image for this is a “message in a bottle”.<a class="src" href="#s2">[2]</a></p>
-      <p>It is seen in caches such as <b>memcached</b>, and works well for <b>real-time</b> uses such as VoIP, video chat and real-time multiplayer games.<a class="src" href="#s1">[1]</a> The primer’s example: if you lose reception for a few seconds during a phone call, you don’t hear what was said while you were cut off when the connection returns.<a class="src" href="#s1">[1]</a> In real time, old data is useless, so there is no point in recovering it.</p>
-      <p>Barrett calls weak consistency “what you get from caches”: you put something in, and later it may or may not be there, since a busy cache keeps evicting entries. In a game you care where the other player is now, not 30 seconds ago. It is the right trade-off for those cases, but for persistent data storage it is too weak.<a class="src" href="#s3">[3]</a></p>
-      <div class="callout tip"><span class="label">Connection to other units</span><p>The same real-time examples appear in the primer’s case for <b>UDP</b>, which suits uses where late data is worse than lost data.<a class="src" href="#s5">[5]</a> A cache such as memcached is a copy of data that may simply not hold the latest value.</p></div>
-    </section>
+    <section id="levels">
+      <h2><span class="num">5.2</span>Three levels of consistency</h2>
+      <p>Each level makes a different promise about the read after a write, from no promise at all to a firm one.<a class="src" href="#s1">[1]</a><a class="src" href="#s2">[2]</a></p>
 
-    <!-- ===================== 5.3 ===================== -->
-    <section id="eventual">
-      <h2><span class="num">5.3</span>Eventual consistency</h2>
-      <p><b>After a write, reads will eventually see it</b>, typically within milliseconds. Data is <b>replicated asynchronously</b>.<a class="src" href="#s1">[1]</a></p>
-      <p>It is seen in <b>DNS</b> and <b>email</b>, and works well in <b>highly available</b> systems.<a class="src" href="#s1">[1]</a> Barrett adds search-engine indexing, SMTP, snail mail, Amazon S3 and SimpleDB, and App Engine’s mail service.<a class="src" href="#s2">[2]</a> As an example of the delay, he estimated that SimpleDB writes became visible after about 400–500 ms on average in 2009, sometimes a few seconds.<a class="src" href="#s3">[3]</a> It is the pattern an <b>AP</b> system falls back on during a partition (Unit 4), and the “E” in BASE, which most NoSQL stores favour (Unit 12).<a class="src" href="#s5">[5]</a></p>
+      <h3 id="weak">Weak: best effort</h3>
+      <p><b>After a write, reads may or may not see it.</b> The system takes a <b>best effort</b> approach, like a message in a bottle.<a class="src" href="#s1">[1]</a><a class="src" href="#s2">[2]</a> This is what a cache gives you: you put something in, and later it may or may not be there, because a busy cache keeps evicting entries to make room.<a class="src" href="#s3">[3]</a> Memcached works this way.<a class="src" href="#s1">[1]</a></p>
+      <p>Weak consistency works well in <b>real-time</b> uses such as VoIP, video chat and real-time multiplayer games. If you lose reception for a few seconds during a phone call, you do not hear what was said while you were cut off when the connection returns.<a class="src" href="#s1">[1]</a> In a game, what matters is where the other player is now, not where they were 30 seconds ago.<a class="src" href="#s3">[3]</a> Old data is useless in real time, so there is no point in recovering it; for the same reason these uses suit UDP, where late data is worse than lost data (Unit 15).<a class="src" href="#s5">[5]</a> For stored data that people expect to keep, though, best effort is too weak.<a class="src" href="#s3">[3]</a></p>
+
+      <h3 id="eventual">Eventual: later, for sure</h3>
+      <p><b>After a write, reads will eventually see it</b>, typically within milliseconds. Data is replicated <b>asynchronously</b>, the right-hand side of Figure 5.1.<a class="src" href="#s1">[1]</a> It is seen in DNS and email, and works well in <b>highly available</b> systems.<a class="src" href="#s1">[1]</a> Other examples are search-engine indexing, ordinary post, and stores such as Amazon S3 and SimpleDB.<a class="src" href="#s2">[2]</a> Sending an email is a good model: when the send returns, the message is not yet in the other person’s inbox, but it will get there.<a class="src" href="#s3">[3]</a> In 2009, writes to SimpleDB typically became visible after about 400–500 ms, sometimes a few seconds.<a class="src" href="#s3">[3]</a></p>
+      <p>This is the level an <b>AP</b> system falls back on during a partition, the run-around clerk of Unit 4, and the “E” in the <b>BASE</b> properties that most NoSQL stores favour (Unit 12).<a class="src" href="#s5">[5]</a></p>
       <h4>The inconsistency window</h4>
-      <p>Vogels names the gap between a write and the moment <i>every</i> reader is guaranteed to see it the <b>inconsistency window</b>. Without failures, its maximum size depends on communication delays, system load and the number of replicas. DNS is his standard example: an updated name spreads according to a configured pattern, combined with caches that expire after a time limit, until all clients see it.<a class="src" href="#s4">[4]</a></p>
+      <p>The time between a write and the moment <i>every</i> reader is guaranteed to see it is the <b>inconsistency window</b>. Without failures, its size depends on communication delays, the load on the system and the number of replicas. DNS shows it well: a changed name spreads according to a configured pattern, and caches hold the old answer until their time limit runs out, so clients see the change at different times but all see it in the end.<a class="src" href="#s4">[4]</a></p>
+      <div class="callout warn"><span class="label">Weak or eventual?</span><p>Weak and eventual can be listed as separate levels,<a class="src" href="#s1">[1]</a> or eventual consistency can be treated as a <i>specific form</i> of weak consistency: one that promises every read returns the last value <i>if no new updates are made</i>.<a class="src" href="#s4">[4]</a> Either way the key difference holds: eventual consistency guarantees the copies converge, and plain weak consistency does not.</p></div>
+
+      <h3 id="strong">Strong: always</h3>
+      <p><b>After a write, reads will see it.</b> Data is replicated <b>synchronously</b>, the left-hand side of Figure 5.1.<a class="src" href="#s1">[1]</a> This matches the CAP definition of consistency, and it is what a <b>CP</b> system protects during a partition (Unit 4).<a class="src" href="#s5">[5]</a> It is seen in file systems and relational databases (RDBMSes), and works well in systems that need <b>transactions</b>.<a class="src" href="#s1">[1]</a> Google App Engine’s datastore and Microsoft Azure tables were strongly consistent too.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
+      <p>Strong consistency is the simplest level to reason about and to program against: you get what you put in.<a class="src" href="#s3">[3]</a> The price is the wait in Figure 5.1, since every write pays for the slowest replica it has to reach.</p>
+
+      <h3 id="compare">Side by side</h3>
+      <p>Applied to the two copies of <code>x</code>, the three promises look like this:</p>
       <figure>
         <div class="figwrap">
           <svg viewBox="0 0 680 250" role="img" aria-labelledby="f2t">
@@ -336,70 +368,58 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
             <text x="600" y="185" class="s-ts">no promise</text>
           </svg>
         </div>
-        <figcaption><b>Figure 5.2</b> What reads return after one write of <code>x = 2</code> (old value <code>1</code>), under each pattern. Circles are reads at different times; green = new value, red = old or unknown. Strong: always sees it. Eventual: sees it once the inconsistency window closes.<a class="src" href="#s4">[4]</a> Weak: may or may not.<a class="src" href="#s1">[1]</a> Timings are illustrative.</figcaption>
+        <figcaption><b>Figure 5.2</b> What reads return after one write of <code>x = 2</code> (old value <code>1</code>). Circles are reads at different times; green = new value, red = old or unknown. Strong: always sees it. Eventual: sees it once the inconsistency window closes.<a class="src" href="#s4">[4]</a> Weak: may or may not.<a class="src" href="#s1">[1]</a> Timings are illustrative.</figcaption>
       </figure>
-      <div class="callout warn"><span class="label">A naming difference</span><p>The primer lists weak and eventual as separate levels.<a class="src" href="#s1">[1]</a> Vogels treats eventual consistency as a <i>specific form</i> of weak consistency: one that promises all reads return the last value <i>if no new updates are made</i>.<a class="src" href="#s4">[4]</a> Both agree on the key difference: eventual consistency guarantees convergence; plain weak consistency does not.</p></div>
-    </section>
-
-    <!-- ===================== 5.4 ===================== -->
-    <section id="strong">
-      <h2><span class="num">5.4</span>Strong consistency</h2>
-      <p><b>After a write, reads will see it.</b> Data is <b>replicated synchronously</b>.<a class="src" href="#s1">[1]</a> This matches the CAP definition of consistency, and is what a <b>CP</b> system protects during a partition (Unit 4).</p>
-      <p>It is seen in <b>file systems</b> and <b>RDBMSes</b>, and works well in systems that need <b>transactions</b>.<a class="src" href="#s1">[1]</a> Barrett adds the App Engine datastore and Azure tables.<a class="src" href="#s2">[2]</a> Barrett calls it the ideal for read-write data, because it is the simplest model to think about and program against.<a class="src" href="#s3">[3]</a> The cost is the waiting shown in Figure 5.1: every write pays for the slowest replica it must reach.</p>
-
-      <h3 id="transactions">Why transactions need it</h3>
-      <p>A <b>transaction</b> groups operations that must succeed or fail together. Barrett’s example is a money transfer from A to B: subtract from A, then add to B. If another transaction touches A or B in between, or the thread running it dies halfway (a crash, or hitting a request deadline), money can vanish or appear.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> Transactions exist for <b>correctness</b>: to enforce <b>invariants</b> (rules that must always hold, such as “the total amount of money is unchanged”), the <b>ACID</b> guarantees.<a class="src" href="#s2">[2]</a> ACID is covered under RDBMS in Unit 12: atomicity, consistency, isolation, durability.<a class="src" href="#s5">[5]</a></p>
-      <div class="callout tip"><span class="label">Two meanings of “consistency”</span><p>The <b>C in CAP</b> (and this unit) is about replicas agreeing: a read sees the latest write. The <b>C in ACID</b> is about a transaction moving the database from one valid state to another.<a class="src" href="#s5">[5]</a> Barrett’s slide lists both under “why transactions”, since a transaction across replicas needs both.<a class="src" href="#s2">[2]</a></p></div>
-    </section>
-
-    <!-- ===================== 5.5 ===================== -->
-    <section id="compare">
-      <h2><span class="num">5.5</span>The three side by side</h2>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 5.1</b> Consistency patterns compared</caption>
+          <caption class="tcap"><b>Table 5.1</b> The three levels compared</caption>
           <thead><tr><th></th><th>Weak</th><th>Eventual</th><th>Strong</th></tr></thead>
           <tbody>
-            <tr><td><b>After a write, reads…</b></td><td>may or may not see it</td><td>will eventually see it (typically ms)</td><td>will see it</td></tr>
-            <tr><td><b>Replication</b></td><td>Best effort</td><td>Asynchronous</td><td>Synchronous</td></tr>
-            <tr><td><b>Good for</b></td><td>Real-time use cases</td><td>Highly available systems</td><td>Systems that need transactions</td></tr>
-            <tr><td><b>Primer examples</b></td><td>memcached, VoIP, video chat, multiplayer games</td><td>DNS, email</td><td>File systems, RDBMSes</td></tr>
-            <tr><td><b>Barrett adds</b></td><td>App Engine memcache, live online video</td><td>Search indexing, SMTP, S3, SimpleDB</td><td>App Engine datastore, Azure tables</td></tr>
-            <tr><td><b>CAP link</b></td><td>—</td><td>AP systems</td><td>CP systems</td></tr>
+            <tr><td><b>After a write, reads…</b></td><td>may or may not see it<a class="src" href="#s1">[1]</a></td><td>will eventually see it, typically within ms<a class="src" href="#s1">[1]</a></td><td>will see it<a class="src" href="#s1">[1]</a></td></tr>
+            <tr><td><b>Replication</b></td><td>Best effort<a class="src" href="#s1">[1]</a></td><td>Asynchronous<a class="src" href="#s1">[1]</a></td><td>Synchronous<a class="src" href="#s1">[1]</a></td></tr>
+            <tr><td><b>Works well for</b></td><td>Real-time use cases<a class="src" href="#s1">[1]</a></td><td>Highly available systems<a class="src" href="#s1">[1]</a></td><td>Systems that need transactions<a class="src" href="#s1">[1]</a></td></tr>
+            <tr><td><b>Examples</b></td><td>Memcached, VoIP, video chat, live video, multiplayer games<a class="src" href="#s1">[1]</a><a class="src" href="#s2">[2]</a></td><td>DNS, email, search indexing, S3, SimpleDB<a class="src" href="#s1">[1]</a><a class="src" href="#s2">[2]</a></td><td>File systems, RDBMSes, App Engine datastore, Azure tables<a class="src" href="#s1">[1]</a><a class="src" href="#s2">[2]</a></td></tr>
+            <tr><td><b>CAP choice</b></td><td>—</td><td>AP<a class="src" href="#s5">[5]</a></td><td>CP<a class="src" href="#s5">[5]</a></td></tr>
           </tbody>
         </table>
       </div>
-      <p style="font-size:.85rem;color:var(--muted)">Rows 1–4 from the primer;<a class="src" href="#s1">[1]</a> row 5 from Barrett’s slides;<a class="src" href="#s2">[2]</a> row 6 from Unit 4’s primer section.<a class="src" href="#s5">[5]</a></p>
-      <div class="callout warn"><span class="label">In an interview</span><p>Name the level per piece of data, not per system. Ask: what goes wrong if a user reads an old value here? If nothing much (a feed, a view count), eventual is enough and buys availability. If money or invariants are involved, you need strong consistency and should accept the latency.</p></div>
+      <p>So far each write has touched a single value. Many real operations touch several values at once, and that is where strong consistency becomes hard to give up.</p>
     </section>
 
-    <!-- ===================== 5.6 ===================== -->
-    <section id="datacenters">
-      <h2><span class="num">5.6</span>Across datacenters</h2>
-      <p>The primer’s one source for this section is Ryan Barrett’s Google I/O 2009 talk, based on his work on the App Engine datastore. It starts from the three consistency levels and asks how to keep data consistent when copies live in <b>different datacenters</b>.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> He focuses on <b>structured user data</b>: data that users both write and read, and whose writes they expect to see. He considers it the hardest kind of data to run across datacenters.<a class="src" href="#s3">[3]</a></p>
-      <div class="callout tip"><span class="label">CAP is not black and white</span><p>Barrett opens with Brewer’s CAP theorem, but adds that you don’t simply get two of three: often you can get a little of one and a little more of another.<a class="src" href="#s3">[3]</a></p></div>
+    <!-- ===================== 5.3 ===================== -->
+    <section id="transactions">
+      <h2><span class="num">5.3</span>When one write is not enough</h2>
+      <p>A <b>transaction</b> extends consistency across several operations, so that they succeed or fail together. The standard example is a bank transfer from account A to account B: subtract the money from A, then add it to B. Between the two steps, something else can read or write A or B, or the machine running the transfer can die, for instance by crashing or hitting a request deadline.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> If the transfer stops halfway, money has been destroyed; if it is applied twice, money has been created.</p>
+      <p>Transactions exist for <b>correctness</b>. They enforce <b>invariants</b>, rules that must always hold, such as “the total amount of money does not change”, and they give the four <b>ACID</b> properties: atomicity, consistency, isolation and durability.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> ACID is covered with relational databases in Unit 12.<a class="src" href="#s5">[5]</a></p>
+      <div class="callout tip"><span class="label">Two meanings of “consistency”</span><p>The <b>C in CAP</b>, the sense used in this unit, is about replicas agreeing: a read sees the latest write. The <b>C in ACID</b> is about a transaction taking the database from one valid state to another.<a class="src" href="#s5">[5]</a> A transfer whose two halves live on different replicas needs both.</p></div>
+      <p>Keeping these guarantees is hard enough on one machine or a few machines in one building. The next question is what happens to them when the copies are far apart.<a class="src" href="#s3">[3]</a></p>
+    </section>
 
-      <h3 id="why-dc">Why (and why not)</h3>
-      <p><b>Why</b> spread data across datacenters: catastrophic failures, expected failures, routine maintenance, and <b>geolocality</b> (serving users from nearby, as CDNs and edge caches do).<a class="src" href="#s2">[2]</a> <b>Why not</b>: the network between datacenters is far worse than the network inside one.</p>
+    <!-- ===================== 5.4 ===================== -->
+    <section id="datacenters">
+      <h2><span class="num">5.4</span>Copies in different datacenters</h2>
+      <p>Serving the same data from several datacenters is called <b>multihoming</b>. It is a hard problem, harder if the data must stay consistent, and hardest with real-time writes.<a class="src" href="#s2">[2]</a> The hardest kind of data to multihome is <b>structured user data</b>: data that users both write and read, and whose writes they expect to see straight away, with some guarantees on consistency and availability.<a class="src" href="#s3">[3]</a> That is exactly the read-after-write question of §5.1, asked at a much larger distance.</p>
+
+      <h3 id="why-dc">Why spread out, and the cost</h3>
+      <p>There are four reasons to use more than one datacenter: <b>catastrophic failures</b> such as a fire, <b>expected failures</b> of power, cooling or network equipment, <b>routine maintenance</b> that takes hardware offline, and <b>geolocality</b>, serving users from somewhere near them, as CDNs and edge caches do.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> The cost is the network between them:</p>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 5.2</b> Network inside vs between datacenters (Barrett, 2009)</caption>
+          <caption class="tcap"><b>Table 5.2</b> Network inside vs between datacenters, 2009 figures<a class="src" href="#s2">[2]</a></caption>
           <thead><tr><th></th><th>Within a datacenter</th><th>Between datacenters</th></tr></thead>
           <tbody>
             <tr><td><b>Bandwidth</b></td><td>High: 1–100 Gbps interconnects</td><td>Low: 10 Mbps–1 Gbps</td></tr>
             <tr><td><b>Latency</b></td><td>&lt; 1 ms within a rack, 1–5 ms across</td><td>50–150 ms</td></tr>
-            <tr><td><b>Cost</b></td><td>Little to none</td><td>Expensive (fibre)</td></tr>
+            <tr><td><b>Cost</b></td><td>Little to none</td><td>Expensive fibre</td></tr>
           </tbody>
         </table>
       </div>
-      <p>For scale: a round trip between the US west and east coasts takes about 30 ms from the speed of light alone, and busy internet peering points can add another 30–50 ms.<a class="src" href="#s3">[3]</a> That latency is the price of synchronous replication: a strongly consistent write that must reach another datacenter waits for it, often twice.</p>
-      <p>Accepting writes in more than one place also creates inconsistency. Barrett’s example: Alice sends money to Bob in one datacenter and to Eve in another, but only has enough for one. If both are accepted and reconciled later, money has been created.<a class="src" href="#s3">[3]</a></p>
+      <p>Distance alone sets a floor: a round trip between the west and east coasts of the US takes about 30 ms at the speed of light, and busy internet exchange points can add another 30–50 ms.<a class="src" href="#s3">[3]</a> A synchronous write that must reach another datacenter pays this delay before it can answer.</p>
+      <p>Accepting writes in more than one place also creates inconsistency. Suppose Alice sends money to Bob through one datacenter and to Eve through another, but only has enough for one transfer. If both datacenters accept and reconcile later, the bank has created money.<a class="src" href="#s3">[3]</a> This is the transfer of §5.3, broken by distance.</p>
 
-      <h3 id="multihoming">Multihoming options</h3>
-      <p><b>Multihoming</b> means serving from several datacenters. Barrett calls it hard, harder if it must be consistent, and hardest with real-time writes. He gives three options:<a class="src" href="#s2">[2]</a></p>
+      <h3 id="multihoming">Three ways to multihome</h3>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 5.3</b> Barrett’s three multihoming options</caption>
+          <caption class="tcap"><b>Table 5.3</b> Multihoming options<a class="src" href="#s2">[2]</a></caption>
           <thead><tr><th>Option</th><th>How</th><th>Weakness</th><th>Examples (2009)</th></tr></thead>
           <tbody>
             <tr><td><b>1. Don’t (“bunkerize”)</b></td><td>One datacenter; the most common choice</td><td>Bad at catastrophic failure (large-scale data loss); no geolocation for serving</td><td>Azure tables, SimpleDB</td></tr>
@@ -408,23 +428,31 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
           </tbody>
         </table>
       </div>
-      <p style="font-size:.85rem;color:var(--muted)">From the slides.<a class="src" href="#s2">[2]</a> “Hot failover” is the active-passive fail-over of Unit 6.</p>
       <ul>
-        <li><b>Bunkerizing</b> means making one site as redundant as possible: several power sources, several network providers, backup cooling. It still fails sometimes. In 2009 the SVColo datacenter lost power for about 2–2.5 hours, taking down Twitter and FriendFeed, which were both hosted only there. Barrett adds that human error, someone pressing the wrong button, causes many outages.<a class="src" href="#s3">[3]</a></li>
-        <li><b>Primary with hot failover</b> works like MySQL master-slave replication: one datacenter takes writes and the others can serve reads. Because copying is asynchronous, data still “on the wire” when the primary fails is unavailable, or lost if the failure is destructive.<a class="src" href="#s3">[3]</a></li>
-        <li><b>True multihoming</b> is the “holy grail”: every datacenter serves reads and writes, consistently, with working transactions.<a class="src" href="#s3">[3]</a></li>
+        <li><b>Bunkerizing</b> makes one site as redundant as possible: several power sources, several network providers, backup cooling. It still fails. In 2009 the SVColo datacenter lost power for about two to two and a half hours, taking Twitter and FriendFeed down because both were hosted only there. Human error, someone pressing the wrong button, causes many outages too.<a class="src" href="#s3">[3]</a></li>
+        <li><b>Primary with hot failover</b> works like MySQL master-slave replication: one datacenter takes writes, and the others can serve reads. Copying is asynchronous, so writes still “on the wire” when the primary fails are unavailable, or lost if the failure destroys the site.<a class="src" href="#s3">[3]</a> This is the active-passive fail-over of Unit 6.</li>
+        <li><b>True multihoming</b> is the goal: every datacenter serves reads and writes, consistently, with working transactions. It handles both kinds of failure and serves every user from nearby, but it is paid for in latency.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></li>
       </ul>
-      <div class="callout tip"><span class="label">Story · NASDAQ’s 27 miles of fibre</span><p>Barrett tells a story he says may be an urban myth. NASDAQ ran two datacenters near each other and used two-phase commit across them, so every trade was stored in both or neither. When buying network equipment, its engineers arrived with suitcases of fibre exactly as long as the 27 miles between the sites, and only bought gear that kept round trips within a window of about 2–3 ms.<a class="src" href="#s3">[3]</a> Strong consistency across sites is possible, but distance is the limit.</p></div>
+      <div class="callout tip"><span class="label">Story · 27 miles of fibre</span><p>One story, possibly an urban myth, shows how tightly distance limits strong consistency. NASDAQ is said to run two datacenters close together and use two-phase commit (§5.5) between them, so every trade is stored in both or neither. When buying network equipment, its engineers arrived with suitcases of fibre exactly as long as the 27 miles between the sites, and only bought gear that kept the round trip within a window of about 2–3 ms.<a class="src" href="#s3">[3]</a></p></div>
+      <p>Options 2 and 3 need a way to keep the datacenters’ copies in step. There are five main techniques.</p>
+    </section>
 
-      <h3 id="techniques">Techniques and trade-offs</h3>
-      <p>Barrett then compares five ways of keeping copies in sync, from crudest to most rigorous:<a class="src" href="#s2">[2]</a></p>
-      <ul>
-        <li><b>Backups</b>: make a copy (“sledgehammer”). Weak consistency, usually no transactions.<a class="src" href="#s2">[2]</a> A backup that reads data from start to end over hours sees different moments: if money moves from A to B after A is copied but before B is, the backup breaks the transaction. It runs offline, so it doesn’t slow the live system, but everything since the last backup can be lost, and moving datacenters means backup, restore and downtime.<a class="src" href="#s3">[3]</a></li>
-        <li><b>Master/slave (M/S) replication</b>: usually asynchronous, good for throughput and latency; used by most RDBMSes (e.g. MySQL binary logs). Weak/eventual consistency. Detailed in Unit 12.<a class="src" href="#s2">[2]</a> Latency and throughput stay as before, only the small unreplicated window is lost, and on failover replicas serve reads only until a new master is set up. Getting consistent, transaction-safe replicas takes deliberate design.<a class="src" href="#s3">[3]</a></li>
-        <li><b>Multi-master (MM) replication</b>: merging concurrent writes made at several places. Asynchronous, eventually consistent. It needs a <b>serialization protocol</b> to order writes, such as a <b>timestamp oracle</b> handing out ever-increasing timestamps, which is either a single point of failure or itself needs a consensus protocol. No global transactions.<a class="src" href="#s2">[2]</a> Barrett explains that there is no usable global clock, so the order must be made up. Besides a timestamp oracle, options are local timestamps with clock-skew detection, per-object version numbers, or a consensus protocol. He likens it to multithreading where the locks are taken after the fact. The upside: on failover every datacenter can keep taking writes.<a class="src" href="#s3">[3]</a></li>
-        <li><b>Two-phase commit (2PC)</b>: a semi-distributed <b>consensus protocol</b> (a way for nodes to agree) with one coordinator. Heavyweight, synchronous, high latency. <b>3PC</b> adds a round trip to make it asynchronous.<a class="src" href="#s2">[2]</a> Each transaction’s coordinator is one participant; with only a few datacenters the same ones keep coordinating, and transactions through a coordinator are serialized, which hurts throughput. It is the first true multihoming technique here: a write is stored in all datacenters or none, so nothing acknowledged is lost. For failover you run at least <b>N + 1</b> datacenters, so one can go down while N keep serving.<a class="src" href="#s3">[3]</a></li>
-        <li><b>Paxos</b>: a fully distributed consensus protocol. A write succeeds once a <b>majority</b> accepts it, so it survives a minority of nodes failing. Similar to 2PC/3PC and lighter, but still high latency.<a class="src" href="#s2">[2]</a> There is no master per transaction, so many Paxos rounds can run in parallel, giving better throughput than 2PC. Both still need two round trips between datacenters before confirming a write: around 100–250 ms depending on distance.<a class="src" href="#s3">[3]</a></li>
-      </ul>
+    <!-- ===================== 5.5 ===================== -->
+    <section id="techniques">
+      <h2><span class="num">5.5</span>Five techniques, one trade-off</h2>
+      <p>Each technique is judged on the same six points: the consistency level it gives (§5.2), its transaction support (§5.3), latency, throughput, how much data a disaster loses, and how it handles <b>failover</b>, moving serving from one datacenter to another.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> Ordered from crudest to most rigorous, they move from asynchronous copying to synchronous agreement, the two sides of Figure 5.1.</p>
+
+      <h3 id="async-copies">Copying after the fact</h3>
+      <p><b>Backups</b> make a full copy, a sledgehammer approach. They give weak consistency and usually no transactions.<a class="src" href="#s2">[2]</a> A backup that reads the data from start to end over hours sees different moments: if money moves from A to B after A is copied but before B is, the backup breaks the transfer. Backups run offline, so they don’t slow the live system, but everything written since the last one can be lost, and moving to another datacenter means backup, restore and downtime.<a class="src" href="#s3">[3]</a></p>
+      <p><b>Master/slave replication</b> keeps a live copy in other datacenters. It is usually asynchronous, so latency and throughput stay as they were, and it is common in relational databases, for example MySQL’s binary logs. The consistency it gives is eventual.<a class="src" href="#s2">[2]</a> Only the small unreplicated window is lost in a disaster, and during failover the replicas can serve reads but not writes until a new master is in place. Keeping replicas consistent with transactions is possible, but takes deliberate design.<a class="src" href="#s3">[3]</a> Unit 12 covers this technique in detail.</p>
+
+      <h3 id="multi-master">Writing in many places</h3>
+      <p><b>Multi-master replication</b> accepts writes in several datacenters and merges them later. It is asynchronous, so the best it offers is eventual consistency.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a> Merging needs a <b>serialization protocol</b> that puts all writes in one order. There is no global clock to use, so the order has to be made up: a <b>timestamp oracle</b> that hands out ever-increasing timestamps, local timestamps with clock-skew detection, per-object version numbers, or a consensus protocol.<a class="src" href="#s3">[3]</a> A timestamp oracle is either a single point of failure or itself needs a consensus protocol.<a class="src" href="#s2">[2]</a></p>
+      <p>Because each datacenter writes independently, there are no global transactions.<a class="src" href="#s2">[2]</a> It is like multithreading where the locks are taken after the fact: each side does its work and the conflicts are sorted out afterwards.<a class="src" href="#s3">[3]</a> Alice’s two transfers in §5.4 could both be accepted. In exchange, every datacenter can keep taking writes during a failover.<a class="src" href="#s3">[3]</a></p>
+
+      <h3 id="consensus">Agreeing before answering</h3>
+      <p>The last two techniques are <b>consensus protocols</b>: ways for independent nodes to agree on a value before the write is confirmed. This is synchronous replication across datacenters.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
+      <p><b>Two-phase commit (2PC)</b> is semi-distributed: each transaction has one <b>coordinator</b>, which runs a propose round, a vote round, then commit or abort.<a class="src" href="#s2">[2]</a> A write is stored in every datacenter or in none, so strong consistency and full transactions come built in, and nothing that was confirmed is lost. Failover needs at least <b>N + 1</b> datacenters, so that one can be taken down while N keep serving.<a class="src" href="#s3">[3]</a> The cost is speed: it is heavyweight and synchronous, with high latency.<a class="src" href="#s2">[2]</a> With only a few datacenters the same ones keep acting as coordinator, and every transaction through a coordinator is handled one at a time, which hurts throughput. <b>Three-phase commit (3PC)</b> adds a round trip to make the protocol asynchronous, but keeps the per-transaction coordinator.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
       <figure>
         <div class="figwrap">
           <svg viewBox="0 0 640 230" role="img" aria-labelledby="f3t">
@@ -447,11 +475,14 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
             </g>
           </svg>
         </div>
-        <figcaption><b>Figure 5.3</b> Two-phase commit’s rounds as listed by Barrett: propose, vote, then commit or abort.<a class="src" href="#s2">[2]</a> Every message waits on the slowest participant, which is why 2PC has high latency and low throughput, and is worse when participants are 50–150 ms apart (Table 5.2). Animation: proposal out, votes back, decision out.</figcaption>
+        <figcaption><b>Figure 5.3</b> Two-phase commit’s rounds: propose, vote, then commit or abort.<a class="src" href="#s2">[2]</a> Every round waits for the slowest participant, which is why 2PC has high latency and low throughput, and is worse when participants are 50–150 ms apart (Table 5.2). Animation: proposal out, votes back, decision out.</figcaption>
       </figure>
+      <p><b>Paxos</b> is fully distributed: there is no coordinator. A write succeeds once a <b>majority</b> of nodes accept it, so it survives a minority failing.<a class="src" href="#s2">[2]</a> Every fully distributed consensus protocol is said to be “either Paxos, or Paxos with cruft, or broken”.<a class="src" href="#s2">[2]</a> Without a single coordinator, many Paxos rounds can run in parallel, which gives better throughput than 2PC. Latency stays high: both protocols need two round trips between datacenters before confirming a write, around 100–250 ms depending on distance and the number of participants.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
+
+      <h3 id="tradeoffs">The trade-off table</h3>
       <div class="tablewrap">
         <table class="tt">
-          <caption class="tcap"><b>Table 5.4</b> Barrett’s “Techniques and trade-offs” table</caption>
+          <caption class="tcap"><b>Table 5.4</b> Techniques and trade-offs<a class="src" href="#s2">[2]</a></caption>
           <thead><tr><th></th><th>Backups</th><th>M/S</th><th>MM</th><th>2PC</th><th>Paxos</th></tr></thead>
           <tbody>
             <tr><td><b>Consistency</b></td><td class="b">Weak</td><td class="o" colspan="2">Eventual</td><td class="g" colspan="2">Strong</td></tr>
@@ -463,26 +494,25 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
           </tbody>
         </table>
       </div>
-      <p style="font-size:.85rem;color:var(--muted)">From the final version of the table on Barrett’s “Paxos” slide, with its merged cells and colours (green good, yellow middling, red bad).<a class="src" href="#s2">[2]</a> The slides build the table up one column per technique, as the talk does.<a class="src" href="#s3">[3]</a></p>
-      <p>Barrett points out that no column is green all the way down. The pattern in the table is the unit’s main lesson: moving right buys stronger consistency and less data loss, and pays in latency and throughput.</p>
-
-      <h3 id="conclusions">Barrett’s conclusions</h3>
-      <p><b>What App Engine chose.</b> The team wanted Paxos for the datastore, but it would have raised average writes from about 30–50 ms to about 150 ms. Placing datacenters close together, or even two nodes in the same datacenter, did not help enough. Multi-master and 2PC were ruled out early: the first gives up strong consistency, the second write throughput. The datastore uses <b>master-slave replication across datacenters</b>, mainly for latency, with replication done per commit to keep replicas consistent with transactions.<a class="src" href="#s3">[3]</a> Paxos is still used where latency matters less: coordinating moving state, usually through a <b>lock server</b>, plus memcache and offline processing.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
-      <p>His closing points:<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
-      <ul>
-        <li><b>No silver bullet.</b> No column of Table 5.4 is good on every row.</li>
-        <li><b>Still worth doing.</b> A two-hour outage, let alone data loss, is unacceptable.</li>
-        <li><b>Let the application choose.</b> A bank wants 2PC or Paxos across datacenters; a game just wants fast responses. He hoped to let developers pick per write between strong writes and fast, highly available ones that may occasionally read stale data.</li>
-      </ul>
+      <p style="font-size:.85rem;color:var(--muted)">M/S = master/slave, MM = multi-master. Merged cells and colours as in the source: green good, yellow middling, red bad.<a class="src" href="#s2">[2]</a></p>
+      <p>The table follows Figure 5.1 at a larger scale. The left three columns copy asynchronously, so they keep latency and throughput low and give up consistency. The right two agree synchronously, so they give strong consistency and lose no data, and pay in latency. No column is green all the way down.<a class="src" href="#s3">[3]</a></p>
     </section>
 
-    <!-- ===================== 5.7 ===================== -->
-    <section id="further">
-      <h2><span class="num">5.7</span>Going further: finer guarantees</h2>
-      <p>This section goes beyond the primer, using Werner Vogels’ article (Amazon’s CTO). Between “eventual” and “strong” sit guarantees about what a <i>particular</i> client sees. They are often enough to make an eventually consistent system feel correct to its users.<a class="src" href="#s4">[4]</a></p>
+    <!-- ===================== 5.6 ===================== -->
+    <section id="choosing">
+      <h2><span class="num">5.6</span>Choosing a level</h2>
+      <p>With no technique good on every row, the choice depends on what the data is for. There is no silver bullet, but multihoming is still worth doing, because a two-hour outage, let alone lost data, is unacceptable.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
+
+      <h3 id="appengine">One system’s choice</h3>
+      <p>Google App Engine’s datastore shows the trade-off in a real system. Its team wanted Paxos, but it would have raised average writes from about 30–50 ms to about 150 ms. Placing datacenters close together, or even two nodes in the same datacenter, did not help enough. Multi-master was ruled out because it would give up strong consistency, and 2PC because of its write throughput.<a class="src" href="#s3">[3]</a> The datastore used <b>master/slave replication across datacenters</b>, mainly for latency, replicating each commit as a unit so that every replica stayed consistent with transactions.<a class="src" href="#s3">[3]</a> Paxos was still used where latency matters less: coordinating moves of state between datacenters, usually through a <b>lock server</b>, and in memcache and offline processing.<a class="src" href="#s2">[2]</a><a class="src" href="#s3">[3]</a></p>
+
+      <h3 id="per-operation">Choosing per operation</h3>
+      <p>Different applications need different levels. A bank wants 2PC or Paxos across datacenters; a game just wants fast responses. The ideal is to let developers choose per write: strong writes where correctness matters, and fast, highly available writes elsewhere, accepting an occasional stale read from a replica.<a class="src" href="#s3">[3]</a></p>
+      <p>One common way for a replicated store to offer that choice is a <b>quorum</b>. With <b>N</b> replicas, a write waits for <b>W</b> of them to acknowledge it, and a read asks <b>R</b> of them. If <code>W + R &gt; N</code>, every set of replicas read overlaps the set that took the latest write, so reads are strongly consistent. If <code>W + R ≤ N</code>, the two sets may not overlap and reads are only eventually consistent, which is common in stores tuned for speed, such as reading from a single replica (R = 1).<a class="src" href="#s4">[4]</a> For example, with N = 3, W = 2 and R = 2, any two replicas read include at least one that took the write.</p>
+      <p>Between eventual and strong there are also guarantees about what one particular client sees. They often make an eventually consistent system feel correct to its users:<a class="src" href="#s4">[4]</a></p>
       <div class="tablewrap">
         <table>
-          <caption class="tcap"><b>Table 5.5</b> Variations of eventual consistency (Vogels, 2009)</caption>
+          <caption class="tcap"><b>Table 5.5</b> Client-side variations of eventual consistency<a class="src" href="#s4">[4]</a></caption>
           <thead><tr><th>Guarantee</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><b>Causal</b></td><td>If A tells B it updated an item, B’s later reads see that update. Clients with no such link get plain eventual consistency.</td></tr>
@@ -493,31 +523,30 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
           </tbody>
         </table>
       </div>
-      <h4>Quorums: N, W, R</h4>
-      <p>Vogels also shows how a replicated store can choose its level. With <b>N</b> replicas, a write waits for <b>W</b> of them to acknowledge, and a read asks <b>R</b> of them. If <code>W + R &gt; N</code>, every read set overlaps the latest write set, so reads are strongly consistent; smaller W and R give faster but eventually consistent operations.<a class="src" href="#s4">[4]</a> For example, with N = 3, W = 2 and R = 2, any two replicas you read include at least one that took the write.</p>
+      <div class="callout warn"><span class="label">In an interview</span><p>Name the level per piece of data, not per system. Ask what goes wrong if a user reads an old value here. If nothing much (a feed, a view count), eventual consistency is enough and buys availability. If money or another invariant is involved, use strong consistency and accept the latency.</p></div>
     </section>
 
-    <!-- ===================== 5.8 ===================== -->
+    <!-- ===================== 5.7 ===================== -->
     <section id="resources">
-      <h2><span class="num">5.8</span>Resources</h2>
+      <h2><span class="num">5.7</span>Resources</h2>
       <div class="res">
         <a href="https://github.com/donnemartin/system-design-primer#consistency-patterns"><b>Primer: Consistency patterns</b><span>The source section for this unit</span></a>
-        <a href="http://snarfed.org/transactions_across_datacenters_io.html"><b>Transactions Across Datacenters (slides)</b><span>Barrett’s slides; the primer’s source for all three patterns</span></a>
-        <a href="https://www.youtube.com/watch?v=srOgpXECblk"><b>Google I/O 2009 talk (video)</b><span>The full talk, about an hour including Q&amp;A</span></a>
-        <a href="https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"><b>Eventually Consistent: Revisited</b><span>Vogels’ article on the web; inconsistency window, quorums</span></a>
-        <a href="unit4.html"><b>Unit 4 · Availability vs consistency</b><span>The CAP theorem these patterns build on</span></a>
-        <a href="https://github.com/donnemartin/system-design-primer#availability-patterns"><b>Next: Availability patterns</b><span>Fail-over and replication (Unit 6)</span></a>
+        <a href="http://snarfed.org/transactions_across_datacenters_io.html"><b>Transactions Across Datacenters (slides)</b><span>Source of the three levels and the trade-off table</span></a>
+        <a href="https://www.youtube.com/watch?v=srOgpXECblk"><b>Transactions Across Datacenters (video)</b><span>The full Google I/O 2009 talk, about an hour including Q&amp;A</span></a>
+        <a href="https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"><b>Eventually Consistent: Revisited</b><span>Inconsistency window, client guarantees, quorums</span></a>
+        <a href="unit4.html"><b>Unit 4 · Availability vs consistency</b><span>The CAP theorem these levels build on</span></a>
+        <a href="unit6.html"><b>Unit 6 · Availability patterns</b><span>Fail-over and replication</span></a>
       </div>
     </section>
 
-    <!-- ===================== 5.9 ===================== -->
+    <!-- ===================== 5.8 ===================== -->
     <section id="sources">
-      <h2><span class="num">5.9</span>Sources</h2>
+      <h2><span class="num">5.8</span>Sources</h2>
       <ol class="sources">
         <li id="s1">D. Martin et al., <a href="https://github.com/donnemartin/system-design-primer#consistency-patterns">The System Design Primer: Consistency patterns</a>, GitHub.</li>
         <li id="s2">R. Barrett, <a href="http://snarfed.org/transactions_across_datacenters_io.html">Transactions Across Datacenters (and other weekend projects)</a>, slides, Google I/O, 27 May 2009.</li>
-        <li id="s3">Google for Developers, <a href="https://www.youtube.com/watch?v=srOgpXECblk">Google I/O 2009 - Transactions Across Datacenters</a>, YouTube, 2 June 2009 (transcript).</li>
-        <li id="s4">W. Vogels, “Eventually Consistent”, <i>Communications of the ACM</i> 52(1), January 2009 (<a href="https://cs.brown.edu/courses/csci2950-u/f09/papers/p40-vogels.pdf">PDF</a>).</li>
+        <li id="s3">R. Barrett, <a href="https://www.youtube.com/watch?v=srOgpXECblk">Google I/O 2009 - Transactions Across Datacenters</a>, talk, Google for Developers on YouTube, 2 June 2009 (auto-generated transcript supplied by the reader and checked against the slides).</li>
+        <li id="s4">W. Vogels, “Eventually Consistent”, <i>Communications of the ACM</i> 52(1), January 2009 (<a href="https://cs.brown.edu/courses/csci2950-u/f09/papers/p40-vogels.pdf">PDF</a>). Outside source.</li>
         <li id="s5">D. Martin et al., The System Design Primer: <a href="https://github.com/donnemartin/system-design-primer#availability-vs-consistency">Availability vs consistency</a>, <a href="https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms">RDBMS</a>, <a href="https://github.com/donnemartin/system-design-primer#nosql">NoSQL</a> and <a href="https://github.com/donnemartin/system-design-primer#user-datagram-protocol-udp">UDP</a> sections, GitHub.</li>
       </ol>
     </section>
@@ -526,38 +555,49 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
 
 <aside class="note" id="notePanel" role="dialog" aria-labelledby="noteTitle" hidden>
   <div class="note-head"><strong id="noteTitle">Key terms · Unit 5</strong><button id="noteClose" aria-label="Close key terms">×</button></div>
-  <h5>Basics</h5>
+  <h5>Copies</h5>
   <dl>
     <dt>Replica</dt><dd>One of several copies of the same data.</dd>
     <dt>Consistency (CAP)</dt><dd>Every read gets the latest write, or an error.</dd>
-    <dt>Synchronous replication</dt><dd>Copy to replicas, then acknowledge. Slower, never stale.</dd>
-    <dt>Asynchronous replication</dt><dd>Acknowledge, then copy. Faster, briefly stale.</dd>
+    <dt>Synchronous replication</dt><dd>Copy to every replica, then say “done”. Slower, never stale.</dd>
+    <dt>Asynchronous replication</dt><dd>Say “done”, then copy. Faster, briefly stale.</dd>
   </dl>
-  <h5>The patterns</h5>
+  <h5>Levels</h5>
   <dl>
-    <dt>Weak</dt><dd>Reads may or may not see a write; best effort. Real-time uses, memcached.</dd>
+    <dt>Weak</dt><dd>Reads may or may not see a write; best effort. Caches, real-time uses.</dd>
     <dt>Eventual</dt><dd>Reads see a write eventually (ms); async. DNS, email.</dd>
-    <dt>Strong</dt><dd>Reads see a write; sync. File systems, RDBMSes.</dd>
+    <dt>Strong</dt><dd>Reads always see a write; sync. File systems, RDBMSes.</dd>
     <dt>Inconsistency window</dt><dd>Time from a write until every reader sees it.</dd>
   </dl>
   <h5>Transactions</h5>
   <dl>
     <dt>Transaction</dt><dd>Operations that succeed or fail as one unit.</dd>
-    <dt>Invariant</dt><dd>A rule that must always hold, e.g. money totals.</dd>
+    <dt>Invariant</dt><dd>A rule that must always hold, e.g. total money unchanged.</dd>
     <dt>ACID</dt><dd>Atomicity, consistency, isolation, durability.</dd>
   </dl>
-  <h5>Across datacenters</h5>
+  <h5>Datacenters</h5>
   <dl>
-    <dt>Multihoming</dt><dd>Serving from several datacenters.</dd>
+    <dt>Multihoming</dt><dd>Serving the same data from several datacenters.</dd>
     <dt>Bunkerizing</dt><dd>One datacenter made as redundant as possible.</dd>
-    <dt>Master/slave · Multi-master</dt><dd>One writer · many writers, merged later. Both eventual.</dd>
+    <dt>Geolocality</dt><dd>Serving users from a site near them.</dd>
+    <dt>Failover</dt><dd>Moving serving from one datacenter to another.</dd>
+  </dl>
+  <h5>Techniques</h5>
+  <dl>
+    <dt>Master/slave</dt><dd>One writer, async copies to readers. Eventual.</dd>
+    <dt>Multi-master</dt><dd>Many writers, merged later. Eventual, no global transactions.</dd>
     <dt>Timestamp oracle</dt><dd>Hands out increasing timestamps to order writes.</dd>
     <dt>Consensus protocol</dt><dd>Way for nodes to agree on a value.</dd>
-    <dt>2PC</dt><dd>Propose, vote, commit/abort via a coordinator. Strong, slow.</dd>
+    <dt>2PC</dt><dd>Coordinator runs propose, vote, commit/abort. Strong, slow.</dd>
     <dt>N + 1</dt><dd>One spare datacenter so one can go down while N serve.</dd>
-    <dt>Paxos</dt><dd>Fully distributed consensus; majority writes; like 2PC with better throughput.</dd>
-    <dt>Lock server</dt><dd>Service that hands out locks; Google’s runs on Paxos.</dd>
+    <dt>Paxos</dt><dd>No coordinator; majority accepts. Strong, better throughput than 2PC.</dd>
+    <dt>Lock server</dt><dd>Service that hands out locks, built on Paxos.</dd>
+  </dl>
+  <h5>Choosing</h5>
+  <dl>
     <dt>Quorum (W + R &gt; N)</dt><dd>Read and write sets overlap, so reads are consistent.</dd>
+    <dt>Read-your-writes</dt><dd>A client always sees its own latest write.</dd>
+    <dt>Monotonic reads</dt><dd>A client never sees an older value after a newer one.</dd>
   </dl>
 </aside>
 
@@ -620,5 +660,23 @@ ol.sources li{margin:6px 0;text-align:left;word-break:break-word}
 })();
 </script>
 
+<script>
+(function(){
+  /* theme toggle: follows the system until the reader picks; the choice is shared by every page on the site */
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function system(){ return mq.matches ? 'dark' : 'light'; }
+  function current(){ var t = root.getAttribute('data-theme'); return (t === 'light' || t === 'dark') ? t : system(); }
+  function label(){ var next = current() === 'dark' ? 'light' : 'dark'; btn.setAttribute('aria-label', 'Switch to ' + next + ' mode'); btn.title = 'Switch to ' + next + ' mode'; }
+  btn.addEventListener('click', function(){
+    var next = current() === 'dark' ? 'light' : 'dark';
+    if(next === system()){ root.removeAttribute('data-theme'); try{ localStorage.removeItem('sysdes-theme'); }catch(e){} }
+    else { root.setAttribute('data-theme', next); try{ localStorage.setItem('sysdes-theme', next); }catch(e){} }
+    label();
+  });
+  if(mq.addEventListener) mq.addEventListener('change', label); else mq.addListener(label);
+  label();
+})();
+</script>
 </body>
 </html>
